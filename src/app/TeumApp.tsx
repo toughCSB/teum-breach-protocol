@@ -1364,7 +1364,7 @@ export const TeumApp: React.FC = () => {
                 </div>
               </div>
 
-              {/* 1순위 압도적 AAA 출격 트리거 */}
+              {/* 1순위 압도적 AAA 기울어진 플라즈마 출격 트리거 */}
               <button
                 type="button"
                 className="title-start-trigger"
@@ -1375,28 +1375,30 @@ export const TeumApp: React.FC = () => {
                 }}
               >
                 <span className="trigger-accent-bar" aria-hidden="true" />
-                <span className="trigger-main-copy">
-                  <strong>게임 시작</strong>
-                  <small>
-                    {selectedChassisSpec.nameKo} ·{' '}
-                    {profile.selectedMode === 'pure'
-                      ? '퓨어 클래식'
-                      : profile.selectedMode === 'daily'
-                        ? '오늘의 시드'
-                        : '택티컬'}
-                  </small>
-                </span>
-                <span className="trigger-right-cue">
-                  <kbd>Enter</kbd>
-                  <svg viewBox="0 0 16 16" className="trigger-chevron" aria-hidden="true">
-                    <path
-                      d="M5.5 3.5L10.5 8L5.5 12.5"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="square"
-                      fill="none"
-                    />
-                  </svg>
+                <span className="trigger-inner">
+                  <span className="trigger-main-copy">
+                    <strong>출격 개시</strong>
+                    <small>
+                      {selectedChassisSpec.nameKo} ·{' '}
+                      {profile.selectedMode === 'pure'
+                        ? '퓨어 클래식'
+                        : profile.selectedMode === 'daily'
+                          ? '오늘의 시드'
+                          : '택티컬'}
+                    </small>
+                  </span>
+                  <span className="trigger-right-cue">
+                    <kbd>Enter</kbd>
+                    <svg viewBox="0 0 20 16" className="trigger-chevron" aria-hidden="true">
+                      <path
+                        d="M3 2.5L9 8L3 13.5M10.5 2.5L16.5 8L10.5 13.5"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="square"
+                        fill="none"
+                      />
+                    </svg>
+                  </span>
                 </span>
               </button>
 
@@ -1441,92 +1443,100 @@ export const TeumApp: React.FC = () => {
                 </p>
               </div>
 
-              {/* AAA 게임 메인 네비게이션 (데스크톱: 수직 키네틱 리스트 / 세로·모바일: 균등 4분할 아이콘 독) */}
+              {/* AAA 기울어진 시그니처 아케이드 메뉴 4대 타일 */}
               <nav className="title-open-menu" aria-label="주요 메뉴">
                 <button
                   type="button"
-                  className="open-menu-item"
+                  className="open-menu-item tone-cyan"
                   onClick={() => {
                     soundRef.current?.playUiConfirm();
                     setModal('hangar');
                   }}
                 >
-                  <span className="menu-left">
-                    <svg viewBox="0 0 20 20" className="menu-item-icon" aria-hidden="true">
-                      <polygon
-                        points="10,2.5 16.5,14.5 10,12 3.5,14.5"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        fill="none"
-                      />
-                      <circle cx="10" cy="9.5" r="1.4" fill="currentColor" />
-                    </svg>
-                    <span className="menu-title">기체 격납고</span>
+                  <span className="menu-inner">
+                    <span className="menu-left">
+                      <svg viewBox="0 0 20 20" className="menu-item-icon" aria-hidden="true">
+                        <polygon
+                          points="10,2.5 16.5,14.5 10,12 3.5,14.5"
+                          stroke="currentColor"
+                          strokeWidth="1.7"
+                          fill="none"
+                        />
+                        <circle cx="10" cy="9.5" r="1.5" fill="currentColor" />
+                      </svg>
+                      <span className="menu-title">기체 격납고</span>
+                    </span>
+                    <span className="menu-meta display-num">5 UNITS</span>
                   </span>
-                  <span className="menu-meta">5종 특성 · 도장</span>
                 </button>
                 <button
                   type="button"
-                  className="open-menu-item"
+                  className="open-menu-item tone-crimson"
                   onClick={() => {
                     soundRef.current?.playUiConfirm();
                     setCodexFocusKind(null);
                     setModal('codex');
                   }}
                 >
-                  <span className="menu-left">
-                    <svg viewBox="0 0 20 20" className="menu-item-icon" aria-hidden="true">
-                      <rect x="3" y="3" width="6" height="6" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                      <rect x="11" y="3" width="6" height="6" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                      <rect x="3" y="11" width="6" height="6" stroke="currentColor" strokeWidth="1.5" fill="none" />
-                      <rect x="11" y="11" width="6" height="6" fill="currentColor" opacity="0.85" />
-                    </svg>
-                    <span className="menu-title">함정 도감</span>
+                  <span className="menu-inner">
+                    <span className="menu-left">
+                      <svg viewBox="0 0 20 20" className="menu-item-icon" aria-hidden="true">
+                        <rect x="3" y="3" width="6" height="6" stroke="currentColor" strokeWidth="1.6" fill="none" />
+                        <rect x="11" y="3" width="6" height="6" stroke="currentColor" strokeWidth="1.6" fill="none" />
+                        <rect x="3" y="11" width="6" height="6" stroke="currentColor" strokeWidth="1.6" fill="none" />
+                        <rect x="11" y="11" width="6" height="6" fill="currentColor" opacity="0.9" />
+                      </svg>
+                      <span className="menu-title">함정 도감</span>
+                    </span>
+                    <span className="menu-meta display-num">{discoveredTrapCount} / 62</span>
                   </span>
-                  <span className="menu-meta mono-time">조우 {discoveredTrapCount}/62 · 단독 훈련</span>
                 </button>
                 <button
                   type="button"
-                  className="open-menu-item"
+                  className="open-menu-item tone-gold"
                   onClick={() => {
                     soundRef.current?.playUiConfirm();
                     setModal('leaderboard');
                   }}
                 >
-                  <span className="menu-left">
-                    <svg viewBox="0 0 20 20" className="menu-item-icon" aria-hidden="true">
-                      <path
-                        d="M4 16V10H7.5V16H4ZM8.25 16V4.5H11.75V16H8.25ZM12.5 16V7.5H16V16H12.5Z"
-                        fill="currentColor"
-                      />
-                    </svg>
-                    <span className="menu-title">순위 · 업적</span>
-                  </span>
-                  <span className="menu-meta mono-time">
-                    업적 {profile.unlockedAchievements.length}/{ACHIEVEMENTS.length}
+                  <span className="menu-inner">
+                    <span className="menu-left">
+                      <svg viewBox="0 0 20 20" className="menu-item-icon" aria-hidden="true">
+                        <path
+                          d="M4 16V10H7.5V16H4ZM8.25 16V4.5H11.75V16H8.25ZM12.5 16V7.5H16V16H12.5Z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                      <span className="menu-title">순위 · 업적</span>
+                    </span>
+                    <span className="menu-meta display-num">
+                      {profile.unlockedAchievements.length} / {ACHIEVEMENTS.length}
+                    </span>
                   </span>
                 </button>
                 <button
                   type="button"
-                  className="open-menu-item"
+                  className="open-menu-item tone-mint"
                   onClick={() => {
                     soundRef.current?.playUiConfirm();
                     setModal('settings');
                   }}
                 >
-                  <span className="menu-left">
-                    <svg viewBox="0 0 20 20" className="menu-item-icon" aria-hidden="true">
-                      <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.6" fill="none" />
-                      <path
-                        d="M10 2.5V4.8M10 15.2V17.5M2.5 10H4.8M15.2 10H17.5M4.7 4.7L6.3 6.3M13.7 13.7L15.3 15.3M15.3 4.7L13.7 6.3M6.3 13.7L4.7 15.3"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                    <span className="menu-title">환경 설정</span>
+                  <span className="menu-inner">
+                    <span className="menu-left">
+                      <svg viewBox="0 0 20 20" className="menu-item-icon" aria-hidden="true">
+                        <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.7" fill="none" />
+                        <path
+                          d="M10 2.5V4.8M10 15.2V17.5M2.5 10H4.8M15.2 10H17.5M4.7 4.7L6.3 6.3M13.7 13.7L15.3 15.3M15.3 4.7L13.7 6.3M6.3 13.7L4.7 15.3"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                      <span className="menu-title">환경 설정</span>
+                    </span>
+                    <span className="menu-meta">조작 · 사운드</span>
                   </span>
-                  <span className="menu-meta">조작 · 사운드 · 화면</span>
                 </button>
               </nav>
             </div>

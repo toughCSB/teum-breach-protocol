@@ -12,8 +12,17 @@ interface CodexModalProps {
   onClose: () => void;
 }
 
+type MaterialFilter = 'ALL' | TrapCatalogEntry['primaryMaterial'];
+
+const MATERIAL_TABS: ReadonlyArray<{ id: MaterialFilter; label: string }> = [
+  { id: 'ALL', label: '전체' },
+  { id: 'HEAVY', label: '강철 장애물' },
+  { id: 'ENERGY', label: '에너지 공격' },
+  { id: 'FLOOR', label: '바닥 방전' },
+];
+
 const VERB_LABELS: Record<DodgeVerb | 'all', string> = {
-  all: '전체 (62)',
+  all: '모든 회피 유형',
   gate: '틈새 통과',
   transfer: '구역 이동',
   shelter: '엄폐 대기',
@@ -29,14 +38,11 @@ const VERB_LABELS: Record<DodgeVerb | 'all', string> = {
 };
 
 const DRILL_TIMES = [
-  { sec: 0, label: '표준 (0초)' },
-  { sec: 30, label: '가속 (30초)' },
-  { sec: 60, label: '극한 (60초)' },
+  { sec: 0, label: '표준 (0초)', sector: '크라이오' },
+  { sec: 30, label: '가속 (30초)', sector: '용광로' },
+  { sec: 60, label: '극한 (60초)', sector: '고전압' },
 ];
 
-/**
- * 함정 유형별 직관적인 실루엣 아이콘
- */
 const TrapSilhouetteIcon: React.FC<{ archetype: VisualArchetype; kind: string }> = ({
   archetype,
   kind,
@@ -47,18 +53,18 @@ const TrapSilhouetteIcon: React.FC<{ archetype: VisualArchetype; kind: string }>
         <path
           d="M12 2L14 6L18.5 4.5L17.5 9L22 11L18 13.5L19.5 18L15 17L13 21.5L10.5 17.5L6 19L7 14.5L2.5 12.5L6.5 10L5 5.5L9.5 6.5Z"
           fill="currentColor"
-          opacity="0.88"
+          opacity="0.92"
         />
-        <circle cx="12" cy="12" r="3" fill="#080D16" />
+        <circle cx="12" cy="12" r="3" fill="#050811" />
       </svg>
     );
   }
   if (archetype === 'beam') {
     return (
       <svg className="trap-glyph-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="2" y="10" width="20" height="4" rx="1" fill="currentColor" />
-        <rect x="2" y="11.2" width="20" height="1.6" fill="#F1FAFF" />
-        <circle cx="4" cy="12" r="2.6" fill="#526477" stroke="currentColor" strokeWidth="1.2" />
+        <rect x="2" y="9.5" width="20" height="5" rx="1" fill="currentColor" />
+        <rect x="2" y="11" width="20" height="2" fill="#FFFFFF" />
+        <circle cx="4.5" cy="12" r="2.8" fill="#0d1729" stroke="currentColor" strokeWidth="1.4" />
       </svg>
     );
   }
@@ -75,7 +81,7 @@ const TrapSilhouetteIcon: React.FC<{ archetype: VisualArchetype; kind: string }>
     return (
       <svg className="trap-glyph-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M21 12L11 6.5L13 12L11 17.5Z" fill="currentColor" />
-        <path d="M12 12L4 9L6 12L4 15Z" fill="currentColor" opacity="0.55" />
+        <path d="M12 12L4 9L6 12L4 15Z" fill="currentColor" opacity="0.58" />
       </svg>
     );
   }
@@ -93,16 +99,15 @@ const TrapSilhouetteIcon: React.FC<{ archetype: VisualArchetype; kind: string }>
     return (
       <svg className="trap-glyph-icon" viewBox="0 0 24 24" aria-hidden="true">
         <polygon points="12,3 20,8 20,16 12,21 4,16 4,8" fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle cx="12" cy="12" r="3.5" fill="currentColor" />
+        <circle cx="12" cy="12" r="3.6" fill="currentColor" />
       </svg>
     );
   }
-  // crusher: 이동 벽 / 피스톤 / 셔터
   return (
     <svg className="trap-glyph-icon" viewBox="0 0 24 24" aria-hidden="true">
       <rect x="3" y="4" width="6" height="16" rx="1" fill="currentColor" />
       <rect x="15" y="4" width="6" height="16" rx="1" fill="currentColor" />
-      <path d="M10.5 12H13.5" stroke="#30F5CF" strokeWidth="2" strokeLinecap="round" />
+      <path d="M10.5 12H13.5" stroke="#30F5CF" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
   );
 };
@@ -114,17 +119,27 @@ export const CodexModal: React.FC<CodexModalProps> = ({
   onStartDrill,
   onClose,
 }) => {
+  const [matFilter, setMatFilter] = useState<MaterialFilter>('ALL');
   const [verbFilter, setVerbFilter] = useState<DodgeVerb | 'all'>('all');
+  const [query, setQuery] = useState('');
   const [revealAll, setRevealAll] = useState<boolean>(true);
   const [selectedKind, setSelectedKind] = useState<string>(
     initialKind ?? catalog[0]?.kind ?? 'wall',
   );
   const [drillSec, setDrillSec] = useState<number>(0);
 
-  const filtered = useMemo(
-    () => (verbFilter === 'all' ? catalog : catalog.filter((c) => c.verb === verbFilter)),
-    [catalog, verbFilter],
-  );
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return catalog.filter((c) => {
+      if (matFilter !== 'ALL' && c.primaryMaterial !== matFilter) return false;
+      if (verbFilter !== 'all' && c.verb !== verbFilter) return false;
+      if (q) {
+        const hay = `#${c.number} ${c.nameKo} ${c.kind} ${VERB_LABELS[c.verb]}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [catalog, matFilter, verbFilter, query]);
 
   const selectedEntry =
     filtered.find((c) => c.kind === selectedKind) ?? filtered[0] ?? catalog[0];
@@ -134,6 +149,10 @@ export const CodexModal: React.FC<CodexModalProps> = ({
 
   const discoveredCount = Object.values(profile.codex).filter((c) => c.encounters > 0).length;
   const masteredCount = Object.values(profile.codex).filter((c) => c.drillMastered).length;
+  const survivalRate =
+    selectedStat && selectedStat.encounters > 0
+      ? Math.round((selectedStat.survivals / selectedStat.encounters) * 100)
+      : null;
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
@@ -145,12 +164,16 @@ export const CodexModal: React.FC<CodexModalProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         <header className="modal-top">
-          <div>
+          <div className="codex-title-group">
             <h2>함정 도감 · 단독 훈련</h2>
-            <p className="modal-lead">
-              조우 <strong className="mono-time">{discoveredCount}/62</strong> · 마스터{' '}
-              <strong className="mono-time">{masteredCount}/62</strong>
-            </p>
+            <div className="codex-progress-pills">
+              <span>
+                조우 <b className="display-num">{discoveredCount}/62</b>
+              </span>
+              <span>
+                마스터 <b className="display-num is-gold">{masteredCount}/62</b>
+              </span>
+            </div>
           </div>
           <div className="modal-top-actions">
             <label className="inline-toggle">
@@ -167,23 +190,62 @@ export const CodexModal: React.FC<CodexModalProps> = ({
           </div>
         </header>
 
-        <div className="verb-filter-bar" role="tablist" aria-label="회피 방법 필터">
-          {(Object.keys(VERB_LABELS) as Array<DodgeVerb | 'all'>).map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="tab"
-              aria-selected={verbFilter === v}
-              className={`filter-pill ${verbFilter === v ? 'is-active' : ''}`}
-              onClick={() => setVerbFilter(v)}
+        {/* 정돈된 AAA 필터 바: 4대 재질 탭 + 회피 유형 선택 + 즉시 검색 */}
+        <div className="codex-toolbar">
+          <div className="codex-mat-tabs" role="tablist" aria-label="위험 유형 필터">
+            {MATERIAL_TABS.map((m) => {
+              const cnt =
+                m.id === 'ALL'
+                  ? catalog.length
+                  : catalog.filter((c) => c.primaryMaterial === m.id).length;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={matFilter === m.id}
+                  className={`codex-mat-tab mat-${m.id.toLowerCase()} ${
+                    matFilter === m.id ? 'is-active' : ''
+                  }`}
+                  onClick={() => setMatFilter(m.id)}
+                >
+                  <span>{m.label}</span>
+                  <em className="mono-time">{cnt}</em>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="codex-search-controls">
+            <select
+              className="codex-verb-select"
+              aria-label="회피 방법 필터"
+              value={verbFilter}
+              onChange={(e) => setVerbFilter(e.target.value as DodgeVerb | 'all')}
             >
-              {VERB_LABELS[v]}
-            </button>
-          ))}
+              {(Object.keys(VERB_LABELS) as Array<DodgeVerb | 'all'>).map((v) => (
+                <option key={v} value={v}>
+                  {VERB_LABELS[v]}
+                </option>
+              ))}
+            </select>
+            <input
+              type="search"
+              className="codex-search-input"
+              placeholder="함정 번호 · 이름 검색…"
+              aria-label="함정 검색"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
         </div>
 
         <div className="codex-layout">
+          {/* 좌측 62종 아카이브 타일 그리드 */}
           <div className="codex-grid" role="listbox" aria-label="함정 목록">
+            {filtered.length === 0 && (
+              <p className="empty-note codex-empty">조건에 맞는 함정이 없습니다.</p>
+            )}
             {filtered.map((entry) => {
               const stat = profile.codex[entry.kind];
               const seen = Boolean(stat && stat.encounters > 0);
@@ -205,25 +267,25 @@ export const CodexModal: React.FC<CodexModalProps> = ({
                   onDoubleClick={() => onStartDrill(entry.kind, drillSec)}
                 >
                   <div className="codex-cell-top">
-                    <span className="cell-num">#{entry.number}</span>
-                    <span
-                      className={`codex-status-dot ${statusClass}`}
-                      title={mastered ? '마스터 완료' : seen ? '조우함' : '미조우'}
-                    />
+                    <span className="cell-num display-num">#{entry.number}</span>
+                    <span className={`codex-status-pill ${statusClass}`}>
+                      {mastered ? 'MASTER' : seen ? 'SEEN' : 'NEW'}
+                    </span>
                   </div>
                   <div className="codex-cell-main">
                     <TrapSilhouetteIcon archetype={entry.primaryArchetype} kind={entry.kind} />
                     <strong className="cell-name">{visible ? entry.nameKo : '???'}</strong>
                   </div>
-                  <span className="cell-meta">
-                    {materialLabelKo(entry.primaryMaterial)}
-                    {entry.isComposite ? ' · 복합' : ''}
-                  </span>
+                  <div className="codex-cell-foot">
+                    <span>{VERB_LABELS[entry.verb]}</span>
+                    {entry.isComposite && <em className="composite-tag">복합</em>}
+                  </div>
                 </button>
               );
             })}
           </div>
 
+          {/* 우측 3D 홀로그램 시뮬레이터 인스펙터 */}
           {selectedEntry && (
             <aside className="codex-inspector">
               <TrapMiniPreview
@@ -235,13 +297,17 @@ export const CodexModal: React.FC<CodexModalProps> = ({
               <div className="inspector-body">
                 <div className="inspector-head">
                   <div className="inspector-badges">
-                    <span className={`material-badge mat-${selectedEntry.primaryMaterial.toLowerCase()}`}>
+                    <span
+                      className={`material-badge mat-${selectedEntry.primaryMaterial.toLowerCase()}`}
+                    >
                       {materialLabelKo(selectedEntry.primaryMaterial)}
                     </span>
                     <span className="verb-pill">{VERB_LABELS[selectedEntry.verb]}</span>
+                    {selectedEntry.isComposite && <span className="verb-pill is-warn">복합 패턴</span>}
                   </div>
                   <h3>
-                    #{selectedEntry.number} {selectedVisible ? selectedEntry.nameKo : '???'}
+                    <span className="display-num inspector-num">#{selectedEntry.number}</span>{' '}
+                    {selectedVisible ? selectedEntry.nameKo : '???'}
                   </h3>
                 </div>
 
@@ -254,18 +320,18 @@ export const CodexModal: React.FC<CodexModalProps> = ({
                 <div className="telemetry-grid">
                   <div>
                     <span>조우</span>
-                    <b className="mono-time">{selectedStat?.encounters ?? 0}회</b>
+                    <b className="mono-time">{selectedStat?.encounters ?? 0}</b>
                   </div>
                   <div>
-                    <span>통과</span>
-                    <b className="mono-time">{selectedStat?.survivals ?? 0}회</b>
+                    <span>생존율</span>
+                    <b className="mono-time">{survivalRate !== null ? `${survivalRate}%` : '—'}</b>
                   </div>
                   <div>
                     <span>충돌</span>
-                    <b className="mono-time danger-text">{selectedStat?.deaths ?? 0}회</b>
+                    <b className="mono-time danger-text">{selectedStat?.deaths ?? 0}</b>
                   </div>
                   <div>
-                    <span>마스터</span>
+                    <span>연속 돌파</span>
                     <b className="mono-time">
                       {selectedStat?.drillStreak ?? 0}/5
                       {selectedStat?.drillMastered ? ' ★' : ''}
@@ -274,16 +340,18 @@ export const CodexModal: React.FC<CodexModalProps> = ({
                 </div>
 
                 <div className="drill-config-box">
-                  <span className="section-label">훈련 난이도</span>
-                  <div className="drill-time-pills">
+                  <div className="drill-time-pills" role="radiogroup" aria-label="훈련 난이도">
                     {DRILL_TIMES.map((dt) => (
                       <button
                         key={dt.sec}
                         type="button"
-                        className={`filter-pill ${drillSec === dt.sec ? 'is-active' : ''}`}
+                        role="radio"
+                        aria-checked={drillSec === dt.sec}
+                        className={`drill-tier-btn ${drillSec === dt.sec ? 'is-active' : ''}`}
                         onClick={() => setDrillSec(dt.sec)}
                       >
-                        {dt.label}
+                        <strong>{dt.label}</strong>
+                        <small>{dt.sector}</small>
                       </button>
                     ))}
                   </div>
@@ -292,7 +360,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({
                     className="cta-primary full-width"
                     onClick={() => onStartDrill(selectedEntry.kind, drillSec)}
                   >
-                    #{selectedEntry.number} {selectedVisible ? selectedEntry.nameKo : '함정'} 훈련 시작
+                    #{selectedEntry.number} {selectedVisible ? selectedEntry.nameKo : '함정'} 단독 훈련 출격
                   </button>
                 </div>
               </div>
