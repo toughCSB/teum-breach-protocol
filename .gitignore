@@ -1,0 +1,13 @@
+node_modules
+dist
+.DS_Store
+*.local
+leaderboard.local.json
+.pumasi
+.reference
+.playwright-cli
+AGENTS.md
+docs/
+.env
+.env.*
+*.log
