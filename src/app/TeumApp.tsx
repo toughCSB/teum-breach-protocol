@@ -1281,10 +1281,14 @@ export const TeumApp: React.FC = () => {
         </div>
       )}
 
-      {/* 2026 모던 AAA 타이틀 화면 — 상단 글로벌 내비게이션 / 좌측 직관적 플레이 커맨드 / 우측 실시간 3D 격리실 */}
+      {/* 2026 비비드 네온-키네틱 AAA 타이틀 화면 — 상단 글로벌 게임 헤더 / 좌측 3단계 직관적 커맨드 / 우측 실시간 3D 격리실 */}
       {view === 'title' && modal !== 'hangar' && (
-        <section className="title-overlay" aria-label="타이틀 화면">
-          {/* 데스크톱: 상단 초슬림 글로벌 내비게이션 바 (0.5초 만에 전 메뉴 파악!) */}
+        <section
+          className="title-overlay"
+          aria-label="타이틀 화면"
+          style={{ '--active-chassis': selectedChassisSpec.accentHex } as React.CSSProperties}
+        >
+          {/* 데스크톱: 상단 비비드 글로벌 게임 헤더 */}
           {!isPortraitLayout && !isShortLandscape && (
             <header className="title-topbar" data-ui-interactive="true">
               <div className="topbar-left">
@@ -1292,11 +1296,12 @@ export const TeumApp: React.FC = () => {
                   <i className="topbar-mark-slit" />
                 </span>
                 <span className="topbar-brand">틈</span>
+                <span className="topbar-code display-num">BREACH</span>
               </div>
 
               <nav className="topbar-nav" aria-label="주요 메뉴">
                 <button type="button" className="topbar-nav-item is-active" aria-current="page">
-                  플레이
+                  출격 로비
                 </button>
                 <button
                   type="button"
@@ -1318,7 +1323,7 @@ export const TeumApp: React.FC = () => {
                   }}
                 >
                   <span>함정 도감</span>
-                  <span className="topbar-count mono-time">{discoveredTrapCount}/62</span>
+                  <span className="topbar-count display-num">{discoveredTrapCount}/62</span>
                 </button>
                 <button
                   type="button"
@@ -1329,7 +1334,7 @@ export const TeumApp: React.FC = () => {
                   }}
                 >
                   <span>순위 · 업적</span>
-                  <span className="topbar-count mono-time">
+                  <span className="topbar-count display-num">
                     {profile.unlockedAchievements.length}/{ACHIEVEMENTS.length}
                   </span>
                 </button>
@@ -1337,7 +1342,7 @@ export const TeumApp: React.FC = () => {
 
               <div className="topbar-right">
                 <div className="topbar-best" title="현재 모드 최고 생존 기록">
-                  <span className="topbar-best-label">최고 기록</span>
+                  <span className="topbar-best-label">BEST</span>
                   <strong className="display-num">
                     {titleModeBestMs > 0 ? formatTimeMs(titleModeBestMs) : '00:00.00'}
                   </strong>
@@ -1397,7 +1402,7 @@ export const TeumApp: React.FC = () => {
             </header>
           )}
 
-          {/* 좌측 히어로 플레이 커맨드 존 (로고 -> 모드 -> 기체 -> 플레이 시작) */}
+          {/* 좌측 비비드 AAA 커맨드 존 (나노바나나3 신형 로고 -> 45도 챔퍼 모드 -> 컬러 기체 로스터 -> 핫 크림슨 출격 버튼!) */}
           <div className="title-hero-column" data-ui-interactive="true">
             <div className="title-brand-block">
               <TeumLogo hero={!isPortraitLayout && !isShortLandscape} compact={isShortLandscape} />
@@ -1456,7 +1461,7 @@ export const TeumApp: React.FC = () => {
             </div>
 
             <div className="title-command-dock">
-              {/* 1단계: 모드 세그먼트 스위처 (+ 세로/모바일 최고 기록) */}
+              {/* 1단계: 45도 컷팅 비비드 모드 탭 (+ 세로/모바일 최고 기록) */}
               <div className="modern-mode-row">
                 <div className="modern-mode-bar" role="tablist" aria-label="게임 모드">
                   {(
@@ -1488,7 +1493,7 @@ export const TeumApp: React.FC = () => {
 
                 {(isPortraitLayout || isShortLandscape) && (
                   <div className="title-best-block">
-                    <span>최고 기록</span>
+                    <span>BEST</span>
                     <strong className="display-num">
                       {titleModeBestMs > 0 ? formatTimeMs(titleModeBestMs) : '00:00.00'}
                     </strong>
@@ -1496,7 +1501,7 @@ export const TeumApp: React.FC = () => {
                 )}
               </div>
 
-              {/* 2단계: 직관적 기체 로드아웃 & 원클릭 5기체 스위처 */}
+              {/* 2단계: 기체 고유 컬러로 빛나는 오픈 쇼케이스 + 5종 히어로 로스터 */}
               <div className="modern-ship-panel">
                 {!isPortraitLayout && !isShortLandscape && (
                   <div className="ship-panel-head">
@@ -1511,7 +1516,7 @@ export const TeumApp: React.FC = () => {
                         <strong>{selectedChassisSpec.nameKo}</strong>
                         <span
                           className="ship-role-chip"
-                          style={{ color: selectedChassisSpec.accentHex }}
+                          style={{ '--ship-color': selectedChassisSpec.accentHex } as React.CSSProperties}
                         >
                           {profile.selectedMode === 'pure'
                             ? '표준 판정'
@@ -1532,7 +1537,7 @@ export const TeumApp: React.FC = () => {
                         setModal('hangar');
                       }}
                     >
-                      상세
+                      격납고 →
                     </button>
                   </div>
                 )}
@@ -1565,7 +1570,7 @@ export const TeumApp: React.FC = () => {
                 </div>
               </div>
 
-              {/* 3단계: 압도적 하이콘트라스트 모던 프라이머리 CTA */}
+              {/* 3단계: 비비드 핫 크림슨-코랄 45도 컷팅 AAA 출격 버튼 (VALORANT / Cyberpunk 스타일!) */}
               <button
                 type="button"
                 className="modern-play-cta"
@@ -1575,8 +1580,9 @@ export const TeumApp: React.FC = () => {
                   prepareRun({ mode: profile.selectedMode, chassis: profile.selectedChassis });
                 }}
               >
+                <span className="play-cta-slash" aria-hidden="true" />
                 <span className="play-cta-copy">
-                  <strong>플레이 시작</strong>
+                  <strong>출격 개시</strong>
                   <small>
                     {selectedChassisSpec.nameKo} ·{' '}
                     {profile.selectedMode === 'pure'
@@ -1588,13 +1594,12 @@ export const TeumApp: React.FC = () => {
                 </span>
                 <span className="play-cta-cue">
                   <kbd>ENTER</kbd>
-                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <svg viewBox="0 0 22 18" aria-hidden="true">
                     <path
-                      d="M5 10H15M11 5.5L15.5 10L11 14.5"
+                      d="M3 2.5L10 9L3 15.5M12 2.5L19 9L12 15.5"
                       stroke="currentColor"
-                      strokeWidth="2.1"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
+                      strokeWidth="2.4"
+                      strokeLinecap="square"
                       fill="none"
                     />
                   </svg>
@@ -1640,13 +1645,13 @@ export const TeumApp: React.FC = () => {
             </div>
           </div>
 
-          {/* 우측 하단 조용한 1줄 실시간 시연 캡션 */}
+          {/* 우측 하단 1줄 실시간 시연 배지 */}
           {!isPortraitLayout && !isShortLandscape && (
             <div className="title-live-caption" aria-hidden="true">
               <span className="live-dot" />
               <span>
-                실시간 시연 · {selectedChassisSpec.nameKo}
-                {hudFrame?.activeTrapNameKo ? ` · ${hudFrame.activeTrapNameKo}` : ''}
+                LIVE · {selectedChassisSpec.nameKo}
+                {hudFrame?.activeTrapNameKo ? ` vs ${hudFrame.activeTrapNameKo}` : ''}
               </span>
             </div>
           )}

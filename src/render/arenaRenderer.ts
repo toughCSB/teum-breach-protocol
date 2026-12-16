@@ -1432,7 +1432,14 @@ export class ArenaRenderer {
     this.camera.lookAt(chamberCenterX, -chamberCenterY, 0);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
-    this.backdrop3D.setViewportAspect(this.viewW / Math.max(1, this.viewH));
+
+    // Z=-400 배경 평면을 현재 카메라의 실제 가시 화면에 1:1 정확히 피팅 (외곽 네온 아키텍처 100% 노출!)
+    const bgDepth = this.camDistance + 400;
+    const bgVisH = 2 * bgDepth * Math.tan(fovRad / 2);
+    const bgVisW = bgVisH * this.camera.aspect;
+    const bgShiftX = (offX / Math.max(1, this.viewW)) * bgVisW;
+    const bgShiftY = -(offY / Math.max(1, this.viewH)) * bgVisH;
+    this.backdrop3D.setViewportFit(bgVisW, bgVisH, bgShiftX, bgShiftY);
 
     this.onCameraChange?.(this.getArenaScreenRect());
   }

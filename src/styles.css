@@ -1,49 +1,57 @@
 @font-face {
-  font-family: 'GmarketSans';
-  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');
-  font-weight: 500;
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');
+  font-weight: 600;
   font-style: normal;
   font-display: swap;
 }
 
 @font-face {
-  font-family: 'GmarketSans';
-  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  /* 「틈 : BREACH PROTOCOL」 AAA Optical Arcade UI System */
-  --bg-void: #050811;
-  --surface-obsidian: rgba(7, 12, 24, 0.88);
-  --surface-deep: rgba(7, 13, 27, 0.94);
-  --surface-panel: rgba(12, 21, 40, 0.74);
-  --surface-elevated: rgba(20, 34, 60, 0.86);
-  --surface-metal: #162236;
-  --facility-metal: #233247;
-  --steel-highlight: #5e7896;
+  /* 「틈 : BREACH PROTOCOL」 V10 Vivid Neon-Kinetic AAA Arcade UI System */
+  --bg-void: #060b1f;
+  --surface-obsidian: rgba(8, 15, 38, 0.88);
+  --surface-deep: rgba(7, 14, 34, 0.94);
+  --surface-panel: rgba(12, 24, 56, 0.78);
+  --surface-elevated: rgba(20, 38, 82, 0.88);
+  --surface-metal: #14224a;
+  --facility-metal: #1f3366;
+  --steel-highlight: #6284c2;
 
-  --hairline: rgba(148, 198, 255, 0.16);
-  --hairline-strong: rgba(148, 198, 255, 0.34);
-  --hairline-bright: rgba(56, 189, 248, 0.68);
+  --hairline: rgba(96, 178, 255, 0.22);
+  --hairline-strong: rgba(56, 198, 255, 0.42);
+  --hairline-bright: rgba(0, 240, 255, 0.78);
 
-  --text-main: #f5faff;
-  --text-sub: #c6d7eb;
-  --text-muted: #7f97b4;
+  --text-main: #f6faff;
+  --text-sub: #d2e4fa;
+  --text-muted: #8aa7cf;
 
-  --player-core: #f5faff;
-  --player-energy: #38bdf8;
-  --player-energy-deep: #1565d8;
-  --safe-zone: #30f5cf;
-  --warn-amber: #ffb020;
-  --danger-red: #ff3655;
-  --special-violet: #ac73ff;
-  --best-gold: #ffd66b;
+  --player-core: #f6faff;
+  --player-energy: #00e5ff;
+  --player-energy-deep: #2563ff;
+  --safe-zone: #00f5c4;
+  --warn-amber: #ffb800;
+  --danger-red: #ff2a5f;
+  --special-violet: #b65cff;
+  --best-gold: #ffd84d;
 
-  --font-game: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
-  --font-display: 'Orbitron', 'Chakra Petch', 'Pretendard Variable', sans-serif;
+  --font-game: 'Paperlogy', 'Oxanium', 'Pretendard Variable', sans-serif;
+  --font-display: 'Oxanium', 'Orbitron', 'Paperlogy', sans-serif;
   --font-sans: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
 }
@@ -290,143 +298,81 @@ kbd {
   font-size: 0.74rem;
 }
 
-/* ======================== 2026 MODERN KINETIC SVG 「틈」 LOGO ======================== */
+/* ======================== 2026 VIVID NEO-KINETIC AAA 「틈」 LOGO ======================== */
 
 .teum-brand-lockup {
   display: flex;
   flex-direction: column;
+  gap: 0.7rem;
   width: 100%;
 }
 
 .teum-brand-heading {
   margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 1.35rem;
+  line-height: 0;
 }
 
-.teum-glyph-stage {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 96px;
-  height: 102px;
+.teum-logo-art {
+  display: block;
+  width: min(100%, 455px);
+  height: auto;
+  object-fit: contain;
+  filter:
+    drop-shadow(0 0 28px rgba(0, 229, 255, 0.34))
+    drop-shadow(0 12px 32px rgba(4, 8, 24, 0.85));
 }
 
-.teum-brand-lockup.is-hero .teum-glyph-stage {
-  width: 112px;
-  height: 118px;
+.teum-brand-lockup.is-hero .teum-logo-art {
+  width: min(100%, 495px);
 }
 
-.teum-glyph-svg {
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 12px 32px rgba(2, 6, 16, 0.72));
-}
-
-.teum-wordmark-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  min-width: 0;
-}
-
-.teum-sub-title {
-  font-family: var(--font-display);
-  font-size: clamp(1.05rem, 0.92rem + 0.52vw, 1.34rem);
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  line-height: 1.15;
-  color: #f8fbff;
-  text-shadow: 0 2px 18px rgba(4, 10, 22, 0.65);
-}
-
-.teum-tagline {
-  font-family: var(--font-sans);
-  font-size: 0.88rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  color: rgba(203, 219, 238, 0.78);
-  word-break: keep-all;
-  line-height: 1.45;
-}
-
-/* 단일 오케스트레이션 오프닝 모션: ㅌ과 ㅁ이 맞물려 있다가 스윽 벌어지며 빛의 '틈' 개방! */
-@keyframes teum-breach-top {
-  0% {
-    transform: translateY(7px);
-    opacity: 0;
-  }
-  40% {
-    transform: translateY(4px);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes teum-breach-bottom {
-  0% {
-    transform: translateY(-7px);
-    opacity: 0;
-  }
-  40% {
-    transform: translateY(-4px);
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes teum-slit-reveal {
+@keyframes teum-logo-slash-in {
   0% {
     opacity: 0;
-    transform: scaleX(0.15);
-  }
-  45% {
-    opacity: 0.2;
-    transform: scaleX(0.35);
+    transform: translateX(-14px) scale(0.97);
   }
   100% {
     opacity: 1;
-    transform: scaleX(1);
+    transform: translateX(0) scale(1);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .teum-glyph-top {
-    animation: teum-breach-top 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .teum-glyph-bottom {
-    animation: teum-breach-bottom 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-  .teum-glyph-slit {
-    transform-origin: 64px 68px;
-    animation: teum-slit-reveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .teum-logo-art {
+    animation: teum-logo-slash-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
-.teum-brand-lockup.is-compact .teum-brand-heading {
+.teum-tagline-row {
+  display: flex;
+  align-items: center;
   gap: 0.65rem;
 }
 
-.teum-brand-lockup.is-compact .teum-glyph-stage {
-  width: 44px;
-  height: 46px;
+.teum-tagline-bar {
+  width: 28px;
+  height: 3px;
+  flex-shrink: 0;
+  background: linear-gradient(90deg, #ff2a5f 0%, #00e5ff 100%);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
 }
 
-.teum-brand-lockup.is-compact .teum-sub-title {
-  font-size: 0.78rem;
-  letter-spacing: 0.14em;
+.teum-tagline {
+  margin: 0;
+  font-family: var(--font-game);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: rgba(226, 240, 255, 0.9);
+  word-break: keep-all;
+  line-height: 1.35;
 }
 
-.teum-brand-lockup.is-compact .teum-tagline {
+.teum-brand-lockup.is-compact .teum-logo-art {
+  width: 180px;
+}
+
+.teum-brand-lockup.is-compact .teum-tagline-row {
   display: none;
 }
 
@@ -747,29 +693,36 @@ kbd {
   color: var(--text-main);
 }
 
-/* ======================== 2026 MODERN AAA TITLE & GLOBAL TOP NAV ======================== */
+/* ======================== V10 VIVID NEON-KINETIC AAA GAME TITLE & LOBBY ======================== */
 
 .title-overlay {
+  --active-chassis: #00e5ff;
   position: absolute;
   inset: 0;
   z-index: 10;
   pointer-events: none;
+  /* 칙칙한 검정 대신 리치 코발트-인디고 + 선택 기체 광원 대기 그라데이션! */
   background:
+    radial-gradient(
+      ellipse 44% 58% at 14% 58%,
+      color-mix(in srgb, var(--active-chassis) 18%, transparent) 0%,
+      transparent 72%
+    ),
     linear-gradient(
-      90deg,
-      rgba(5, 8, 15, 0.88) 0%,
-      rgba(5, 8, 15, 0.72) 30%,
-      rgba(5, 8, 15, 0.24) 48%,
-      rgba(5, 8, 15, 0) 60%
+      96deg,
+      rgba(6, 12, 34, 0.9) 0%,
+      rgba(8, 16, 44, 0.72) 28%,
+      rgba(8, 16, 44, 0.22) 47%,
+      rgba(8, 16, 44, 0) 60%
     ),
     linear-gradient(
       180deg,
-      rgba(5, 8, 15, 0.68) 0%,
-      rgba(5, 8, 15, 0) 14%
+      rgba(5, 11, 30, 0.76) 0%,
+      rgba(5, 11, 30, 0) 14%
     );
 }
 
-/* 상단 초슬림 글로벌 내비게이션 바 (높이 60px) */
+/* 상단 비비드 글로벌 게임 헤더 (60px, 45도 컷팅 + 시안-크림슨 스펙트럼 보더) */
 .title-topbar {
   pointer-events: auto;
   position: absolute;
@@ -777,114 +730,143 @@ kbd {
   left: 0;
   right: 0;
   height: 60px;
-  padding: 0 clamp(28px, 4vw, 64px);
+  padding: 0 clamp(24px, 3.8vw, 60px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  background: rgba(6, 10, 18, 0.56);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 1.2rem;
+  background: linear-gradient(180deg, rgba(8, 16, 42, 0.86) 0%, rgba(6, 12, 32, 0.68) 100%);
+  backdrop-filter: blur(14px);
+}
+
+.title-topbar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 229, 255, 0.65) 0%,
+    rgba(255, 42, 95, 0.55) 36%,
+    rgba(0, 229, 255, 0.25) 72%,
+    rgba(255, 216, 77, 0.45) 100%
+  );
 }
 
 .topbar-left {
   display: inline-flex;
   align-items: center;
-  gap: 0.62rem;
+  gap: 0.58rem;
   flex-shrink: 0;
 }
 
 .topbar-mark {
-  width: 24px;
-  height: 24px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  background: rgba(12, 19, 32, 0.85);
+  width: 26px;
+  height: 26px;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  background: linear-gradient(135deg, #00e5ff 0%, #2563ff 55%, #ff2a5f 100%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
 }
 
 .topbar-mark-slit {
-  width: 14px;
-  height: 2px;
-  border-radius: 99px;
-  background: linear-gradient(90deg, #38bdf8, #ffffff, #30f5cf);
-  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+  width: 15px;
+  height: 3px;
+  background: #ffffff;
+  transform: rotate(-18deg);
 }
 
 .topbar-brand {
-  font-size: 0.96rem;
+  font-family: var(--font-game);
+  font-size: 1.08rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #f8fbff;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+}
+
+.topbar-code {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #00e5ff;
+  padding-left: 0.45rem;
+  border-left: 1px solid rgba(0, 229, 255, 0.35);
 }
 
 .topbar-nav {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.25rem;
   height: 100%;
 }
 
 .topbar-nav-item {
   position: relative;
   height: 100%;
-  padding: 0 1.05rem;
+  padding: 0 1.1rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.48rem;
   border: none;
   background: transparent;
-  color: rgba(203, 217, 236, 0.72);
-  font-size: 0.9rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  color: rgba(206, 224, 248, 0.78);
+  font-family: var(--font-game);
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 }
 
 .topbar-nav-item::after {
   content: '';
   position: absolute;
-  left: 1rem;
-  right: 1rem;
+  left: 0.6rem;
+  right: 0.6rem;
   bottom: 0;
-  height: 2px;
-  background: #f8fbff;
+  height: 3px;
+  background: linear-gradient(90deg, #ff2a5f 0%, #00e5ff 100%);
   transform: scaleX(0);
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .topbar-nav-item:hover {
   color: #ffffff;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.12) 100%);
+}
+
+.topbar-nav-item:hover::after {
+  transform: scaleX(0.65);
 }
 
 .topbar-nav-item.is-active {
   color: #ffffff;
-  font-weight: 700;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.16) 100%);
 }
 
 .topbar-nav-item.is-active::after {
   transform: scaleX(1);
-  background: linear-gradient(90deg, #38bdf8, #30f5cf);
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.85);
 }
 
 .topbar-count {
   padding: 0.12rem 0.42rem;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.08);
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  background: rgba(0, 229, 255, 0.18);
   font-size: 0.68rem;
-  font-weight: 600;
-  color: rgba(203, 217, 236, 0.85);
+  font-weight: 800;
+  color: #80f4ff;
 }
 
 .topbar-right {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.55rem;
   flex-shrink: 0;
 }
 
@@ -892,36 +874,40 @@ kbd {
   display: inline-flex;
   align-items: baseline;
   gap: 0.48rem;
-  padding-right: 0.65rem;
-  margin-right: 0.15rem;
-  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 0.28rem 0.72rem;
+  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
+  background: linear-gradient(90deg, rgba(255, 216, 77, 0.16) 0%, rgba(255, 168, 0, 0.08) 100%);
+  border-left: 2px solid var(--best-gold);
   white-space: nowrap;
 }
 
 .topbar-best-label {
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: rgba(168, 188, 212, 0.75);
+  font-family: var(--font-display);
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: rgba(255, 216, 77, 0.85);
 }
 
 .topbar-best strong {
   font-size: 0.98rem;
   font-weight: 800;
   color: var(--best-gold);
+  text-shadow: 0 0 14px rgba(255, 216, 77, 0.45);
 }
 
 .topbar-icon-btn {
   width: 34px;
   height: 34px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: #dbe8f8;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  border: none;
+  background: rgba(30, 56, 114, 0.62);
+  color: #7eeeff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .topbar-icon-btn svg {
@@ -930,56 +916,56 @@ kbd {
 }
 
 .topbar-icon-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(0, 229, 255, 0.28);
   color: #ffffff;
 }
 
 .topbar-icon-btn.is-muted {
-  color: var(--danger-red);
+  background: rgba(255, 42, 95, 0.22);
+  color: #ff6b90;
 }
 
 .topbar-settings-btn {
   height: 34px;
-  padding: 0 0.78rem;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.05);
-  color: #e6f0fb;
+  padding: 0 0.85rem;
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
+  border: none;
+  background: rgba(30, 56, 114, 0.65);
+  color: #eef6ff;
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-family: var(--font-game);
+  font-size: 0.82rem;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 .topbar-settings-btn svg {
   width: 15px;
   height: 15px;
-  color: rgba(203, 219, 238, 0.85);
+  color: #00e5ff;
 }
 
 .topbar-settings-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.28);
+  background: linear-gradient(90deg, rgba(0, 229, 255, 0.34), rgba(37, 99, 255, 0.45));
   color: #ffffff;
 }
 
-/* 좌측 히어로 플레이 커맨드 존 (로고 -> 모드 -> 기체 -> 플레이 시작) */
+/* 좌측 비비드 AAA 커맨드 존 (둥근 SaaS 카드 0%!) */
 .title-hero-column {
   pointer-events: auto;
   position: absolute;
-  left: clamp(32px, 4.8vw, 84px);
-  top: 76px;
-  bottom: 36px;
-  width: min(464px, 37dvw);
+  left: clamp(32px, 4.6vw, 82px);
+  top: 74px;
+  bottom: 32px;
+  width: min(492px, 38dvw);
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(1.5rem, 3.4vh, 2.5rem);
+  gap: clamp(1.35rem, 3vh, 2.2rem);
 }
 
 .title-brand-block {
@@ -992,10 +978,10 @@ kbd {
 .title-command-dock {
   display: flex;
   flex-direction: column;
-  gap: 0.95rem;
+  gap: 1.05rem;
 }
 
-/* 1단계: 모던 단일 트랙 모드 세그먼트 스위처 */
+/* 1단계: 45도 컷팅 비비드 모드 탭 (둥근 회색 트랙 완전 철거!) */
 .modern-mode-row {
   display: flex;
   align-items: center;
@@ -1006,80 +992,87 @@ kbd {
 .modern-mode-bar {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
+  gap: 0.45rem;
   width: 100%;
-  padding: 4px;
-  border-radius: 10px;
-  background: rgba(12, 19, 32, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
 }
 
 .modern-mode-pill {
-  padding: 0.54rem 0.6rem;
+  position: relative;
+  padding: 0.62rem 0.65rem;
   border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: rgba(186, 203, 224, 0.74);
-  font-size: 0.83rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  border-bottom: 2px solid rgba(96, 178, 255, 0.28);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgba(16, 32, 74, 0.72) 0%, rgba(9, 18, 46, 0.84) 100%);
+  color: rgba(196, 218, 248, 0.82);
+  font-family: var(--font-game);
+  font-size: 0.86rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
 }
 
 .modern-mode-pill:hover {
   color: #ffffff;
+  background: linear-gradient(180deg, rgba(28, 56, 122, 0.86) 0%, rgba(14, 28, 68, 0.92) 100%);
+  border-bottom-color: #00e5ff;
 }
 
 .modern-mode-pill.is-active {
-  background: rgba(255, 255, 255, 0.12);
+  background: linear-gradient(120deg, rgba(0, 229, 255, 0.28) 0%, rgba(37, 99, 255, 0.46) 100%);
   color: #ffffff;
-  font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  border-bottom: 3px solid #00e5ff;
+  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.22);
 }
 
-/* 2단계: 직관적 기체 로드아웃 & 원클릭 5기체 스위처 */
+/* 2단계: 기체 고유 네온 컬러 오픈 쇼케이스 + 5종 컬러 챔퍼 로스터 (박스 안 박스 0%!) */
 .modern-ship-panel {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  padding: 1rem 1.05rem 0.92rem;
-  border-radius: 14px;
-  background: rgba(10, 16, 28, 0.78);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
+  gap: 0.72rem;
 }
 
 .ship-panel-head {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.95rem;
+  padding: 0.88rem 1rem 0.88rem 1.05rem;
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  background: linear-gradient(
+    98deg,
+    color-mix(in srgb, var(--active-chassis) 24%, rgba(12, 24, 58, 0.92)) 0%,
+    rgba(10, 20, 48, 0.86) 58%,
+    rgba(8, 16, 40, 0.72) 100%
+  );
+  border-left: 4px solid var(--active-chassis);
+  box-shadow:
+    0 12px 32px rgba(3, 8, 26, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
 }
 
 .ship-panel-avatar {
-  width: 54px;
-  height: 54px;
-  border-radius: 12px;
+  width: 62px;
+  height: 62px;
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   background: radial-gradient(
-    circle at 50% 45%,
-    color-mix(in srgb, var(--ship-color, #38bdf8) 26%, rgba(12, 20, 36, 0.95)) 0%,
-    rgba(7, 11, 21, 0.95) 82%
+    circle at 50% 48%,
+    color-mix(in srgb, var(--ship-color, #00e5ff) 42%, rgba(14, 28, 66, 0.95)) 0%,
+    rgba(7, 13, 34, 0.96) 80%
   );
-  border: 1px solid color-mix(in srgb, var(--ship-color, #38bdf8) 38%, rgba(255, 255, 255, 0.1));
 }
 
 .ship-panel-avatar img {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   object-fit: contain;
   transform: rotate(-90deg);
+  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ship-color, #00e5ff) 75%, transparent));
 }
 
 .ship-panel-info {
@@ -1087,150 +1080,178 @@ kbd {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.22rem;
+  gap: 0.28rem;
 }
 
 .ship-panel-title-row {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.52rem;
 }
 
 .ship-panel-title-row strong {
-  font-size: 1.02rem;
+  font-family: var(--font-game);
+  font-size: 1.2rem;
   font-weight: 800;
-  letter-spacing: -0.02em;
-  color: #f8fbff;
+  letter-spacing: 0.02em;
+  color: #ffffff;
 }
 
 .ship-role-chip {
-  font-size: 0.74rem;
+  padding: 0.16rem 0.52rem;
+  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
+  background: color-mix(in srgb, var(--ship-color, #00e5ff) 24%, rgba(8, 16, 38, 0.9));
+  color: color-mix(in srgb, var(--ship-color, #00e5ff) 72%, #ffffff);
+  font-family: var(--font-game);
+  font-size: 0.72rem;
   font-weight: 700;
 }
 
 .ship-panel-desc {
   margin: 0;
-  font-size: 0.77rem;
-  color: rgba(186, 204, 224, 0.78);
+  font-size: 0.78rem;
+  color: rgba(214, 232, 255, 0.88);
   line-height: 1.42;
   word-break: keep-all;
 }
 
 .ship-detail-link {
-  padding: 0.36rem 0.68rem;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(214, 228, 245, 0.85);
+  padding: 0.42rem 0.72rem;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  border: none;
+  background: rgba(0, 229, 255, 0.16);
+  color: #9ff5ff;
+  font-family: var(--font-game);
   font-size: 0.75rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
 }
 
 .ship-detail-link:hover {
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(255, 255, 255, 0.28);
-  color: #ffffff;
+  background: #00e5ff;
+  color: #050a1e;
+  transform: translateX(2px);
 }
 
 .modern-ship-strip {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.36rem;
-  padding-top: 0.72rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 0.42rem;
 }
 
 .modern-ship-chip {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.26rem;
-  padding: 0.52rem 0.2rem 0.44rem;
-  border-radius: 9px;
-  border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.03);
-  color: rgba(184, 202, 222, 0.76);
-  font-size: 0.73rem;
-  font-weight: 600;
+  gap: 0.28rem;
+  padding: 0.56rem 0.2rem 0.48rem;
+  border: none;
+  border-top: 2px solid color-mix(in srgb, var(--ship-color, #00e5ff) 40%, transparent);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
+  background: linear-gradient(180deg, rgba(16, 32, 74, 0.74) 0%, rgba(8, 16, 40, 0.88) 100%);
+  color: rgba(202, 222, 248, 0.82);
+  font-family: var(--font-game);
+  font-size: 0.76rem;
+  font-weight: 700;
   cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.14s ease, box-shadow 0.16s ease;
 }
 
 .modern-ship-chip:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ship-color, #00e5ff) 24%, rgba(20, 40, 88, 0.9)) 0%,
+    rgba(10, 20, 48, 0.94) 100%
+  );
+  border-top-color: var(--ship-color, #00e5ff);
   color: #ffffff;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 .modern-ship-chip.is-active {
-  background: color-mix(in srgb, var(--ship-color, #38bdf8) 16%, rgba(14, 22, 38, 0.92));
-  border-color: color-mix(in srgb, var(--ship-color, #38bdf8) 62%, rgba(255, 255, 255, 0.2));
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--ship-color, #00e5ff) 38%, rgba(16, 32, 74, 0.95)) 0%,
+    rgba(10, 20, 50, 0.96) 100%
+  );
+  border-top: 3px solid var(--ship-color, #00e5ff);
   color: #ffffff;
-  font-weight: 700;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--ship-color, #00e5ff) 30%, transparent);
 }
 
 .modern-ship-thumb {
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   transform: rotate(-90deg);
-  transition: transform 0.15s ease;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
 .modern-ship-chip.is-active .modern-ship-thumb {
-  transform: rotate(-90deg) scale(1.1);
+  transform: rotate(-90deg) scale(1.14);
+  filter: drop-shadow(0 0 10px var(--ship-color, #00e5ff));
 }
 
-/* 3단계: 2026 하이콘트라스트 순백 모던 프라이머리 CTA (Marathon / PS5 / Linear 스타일) */
+/* 3단계: 비비드 핫 크림슨-코랄 45도 컷팅 AAA 출격 버튼 (VALORANT × Cyberpunk 시그니처!) */
 .modern-play-cta {
   position: relative;
   overflow: hidden;
   width: 100%;
-  padding: 1.05rem 1.35rem 1.05rem 1.45rem;
+  padding: 1.12rem 1.4rem 1.12rem 1.75rem;
   border: none;
-  border-radius: 12px;
-  background: #f4f7fb;
-  color: #05080f;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+  background: linear-gradient(104deg, #ff2a5f 0%, #ff4655 54%, #ff6b2b 100%);
+  color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   cursor: pointer;
   box-shadow:
-    0 16px 38px rgba(0, 0, 0, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.85) inset;
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, box-shadow 0.18s ease;
+    0 18px 42px rgba(255, 42, 95, 0.45),
+    0 0 28px rgba(255, 70, 85, 0.28),
+    inset 0 2px 0 rgba(255, 255, 255, 0.42);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.18s ease;
+}
+
+.play-cta-slash {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 8px;
+  background: linear-gradient(180deg, #00f0ff 0%, #ffffff 55%, #00f5c4 100%);
+  box-shadow: 0 0 18px #00f0ff;
 }
 
 .modern-play-cta::before {
   content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(56, 189, 248, 0.24) 50%,
-    transparent 100%
-  );
-  transform: translateX(-100%);
-  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  top: -30%;
+  left: -45%;
+  width: 38%;
+  height: 160%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.46), transparent);
+  transform: skewX(-22deg);
+  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
 }
 
 .modern-play-cta:hover::before {
-  transform: translateX(100%);
+  left: 125%;
 }
 
 .modern-play-cta:hover {
-  background: #ffffff;
+  filter: brightness(1.09);
   transform: translateY(-2px);
   box-shadow:
-    0 22px 48px rgba(56, 189, 248, 0.26),
-    0 12px 28px rgba(0, 0, 0, 0.5);
+    0 22px 52px rgba(255, 42, 95, 0.6),
+    0 0 36px rgba(0, 229, 255, 0.26),
+    inset 0 2px 0 rgba(255, 255, 255, 0.6);
 }
 
 .modern-play-cta:active {
@@ -1246,42 +1267,48 @@ kbd {
 }
 
 .play-cta-copy strong {
-  font-size: 1.3rem;
+  font-family: var(--font-game);
+  font-size: 1.54rem;
   font-weight: 800;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  color: #05080f;
+  letter-spacing: 0.04em;
+  line-height: 1.06;
+  color: #ffffff;
+  text-shadow: 0 2px 14px rgba(80, 0, 24, 0.45);
 }
 
 .play-cta-copy small {
-  font-size: 0.78rem;
+  font-family: var(--font-game);
+  font-size: 0.8rem;
   font-weight: 600;
-  color: rgba(15, 23, 42, 0.68);
+  color: rgba(255, 238, 242, 0.92);
+  letter-spacing: 0.02em;
 }
 
 .play-cta-cue {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  color: #05080f;
+  gap: 0.58rem;
+  color: #ffffff;
 }
 
 .play-cta-cue kbd {
-  padding: 0.22rem 0.5rem;
-  border-radius: 6px;
-  border: 1px solid rgba(5, 8, 15, 0.16);
-  background: rgba(5, 8, 15, 0.07);
-  color: rgba(5, 8, 15, 0.78);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  padding: 0.24rem 0.54rem;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  border: none;
+  background: rgba(8, 12, 30, 0.42);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
 }
 
 .play-cta-cue svg {
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 18px;
+  color: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
   transition: transform 0.16s ease;
 }
 
@@ -1289,22 +1316,23 @@ kbd {
   transform: translateX(4px);
 }
 
-/* 우측 하단 조용한 1줄 실시간 시연 캡션 */
+/* 우측 하단 실시간 시연 배지 */
 .title-live-caption {
   position: absolute;
   right: clamp(24px, 3.6vw, 52px);
-  bottom: 22px;
+  bottom: 20px;
   display: inline-flex;
   align-items: center;
-  gap: 0.48rem;
-  padding: 0.36rem 0.74rem;
-  border-radius: 99px;
-  background: rgba(6, 10, 18, 0.68);
+  gap: 0.5rem;
+  padding: 0.38rem 0.85rem;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  background: rgba(8, 16, 42, 0.82);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: rgba(203, 219, 238, 0.85);
+  border-left: 2px solid #00f5c4;
+  font-family: var(--font-game);
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #dff2ff;
 }
 
 .live-dot {
@@ -1312,7 +1340,7 @@ kbd {
   height: 7px;
   border-radius: 50%;
   background: var(--safe-zone);
-  box-shadow: 0 0 8px var(--safe-zone);
+  box-shadow: 0 0 10px var(--safe-zone);
 }
 
 /* 세로형/모바일 보조 컨트롤 */
@@ -1325,9 +1353,11 @@ kbd {
 }
 
 .title-best-block span {
-  font-size: 0.64rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: rgba(255, 216, 77, 0.8);
 }
 
 .title-best-block strong {
@@ -1349,16 +1379,15 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(8, 13, 24, 0.72);
-  backdrop-filter: blur(12px);
-  color: #e6f0fb;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  border: none;
+  background: rgba(18, 36, 82, 0.82);
+  color: #7eeeff;
   cursor: pointer;
 }
 
 .util-icon-btn.is-muted {
-  color: var(--danger-red);
+  color: #ff6b90;
 }
 
 .util-icon-btn svg {
@@ -1369,24 +1398,26 @@ kbd {
 .portrait-bottom-nav {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.4rem;
+  gap: 0.42rem;
 }
 
 .portrait-nav-btn {
   padding: 0.56rem 0.4rem;
-  border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(214, 228, 245, 0.88);
+  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+  border: none;
+  border-bottom: 2px solid rgba(0, 229, 255, 0.35);
+  background: rgba(16, 32, 74, 0.82);
+  color: #e6f3ff;
+  font-family: var(--font-game);
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
   transition: background 0.14s ease, color 0.14s ease;
 }
 
 .portrait-nav-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(0, 229, 255, 0.25);
   color: #ffffff;
 }
 
@@ -3304,14 +3335,14 @@ kbd {
 
 /* ======================== RESPONSIVE BREAKPOINTS (6개 타깃 해상도) ======================== */
 
-/* 세로형(1050x2076) & 모바일(390x844): 상단 키네틱 「틈」 로고 + 중앙 3D 챔버 + 하단 모던 커맨드 독 */
+/* 세로형(1050x2076) & 모바일(390x844): 상단 신형 로고 + 중앙 3D 챔버 + 하단 비비드 게임 독 */
 .breach-viewport.is-portrait .title-overlay {
   background: linear-gradient(
     180deg,
-    rgba(5, 8, 15, 0.78) 0%,
-    rgba(5, 8, 15, 0) 18%,
-    rgba(5, 8, 15, 0) 64%,
-    rgba(5, 8, 15, 0.92) 100%
+    rgba(6, 12, 34, 0.84) 0%,
+    rgba(6, 12, 34, 0) 18%,
+    rgba(6, 12, 34, 0) 64%,
+    rgba(6, 12, 34, 0.94) 100%
   );
 }
 
@@ -3321,7 +3352,7 @@ kbd {
   height: 100%;
   top: auto;
   bottom: auto;
-  padding: 1rem 1rem 1rem;
+  padding: 0.95rem 1rem 1rem;
   justify-content: space-between;
   gap: 0.5rem;
   pointer-events: none;
@@ -3334,18 +3365,12 @@ kbd {
   margin: 0 auto;
 }
 
-.breach-viewport.is-portrait .teum-glyph-stage {
-  width: 64px;
-  height: 68px;
+.breach-viewport.is-portrait .teum-logo-art {
+  width: min(100%, 300px);
 }
 
-.breach-viewport.is-portrait .teum-brand-heading {
-  gap: 0.9rem;
-}
-
-.breach-viewport.is-portrait .teum-sub-title {
-  font-size: 0.94rem;
-  letter-spacing: 0.18em;
+.breach-viewport.is-portrait .teum-tagline-row {
+  display: none;
 }
 
 .breach-viewport.is-portrait .title-command-dock {
@@ -3353,12 +3378,12 @@ kbd {
   width: 100%;
   max-width: 660px;
   margin: auto auto 0;
-  gap: 0.62rem;
+  gap: 0.6rem;
   padding: 0.82rem 0.9rem 0.78rem;
-  border-radius: 16px;
-  background: rgba(8, 13, 24, 0.88);
+  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
+  background: linear-gradient(180deg, rgba(10, 20, 50, 0.92) 0%, rgba(6, 12, 32, 0.96) 100%);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 2px solid #00e5ff;
   box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.62);
 }
 
@@ -3367,25 +3392,12 @@ kbd {
   flex: 1;
 }
 
-.breach-viewport.is-portrait .modern-ship-panel {
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-}
-
-.breach-viewport.is-portrait .modern-ship-strip {
-  padding-top: 0;
-  border-top: none;
-}
-
 .breach-viewport.is-portrait .modern-play-cta {
-  padding: 0.85rem 1.1rem;
+  padding: 0.85rem 1.15rem 0.85rem 1.4rem;
 }
 
 .breach-viewport.is-portrait .play-cta-copy strong {
-  font-size: 1.15rem;
+  font-size: 1.24rem;
 }
 
 .breach-viewport.is-portrait .arena-top-bar {
@@ -3520,23 +3532,13 @@ kbd {
 
 /* 모바일(390x844) & 좁은 화면 */
 @media (max-width: 720px) {
-  .breach-viewport.is-portrait .teum-glyph-stage {
-    width: 48px;
-    height: 52px;
-  }
-
-  .breach-viewport.is-portrait .teum-sub-title {
-    font-size: 0.78rem;
-    letter-spacing: 0.14em;
-  }
-
-  .teum-tagline {
-    display: none;
+  .breach-viewport.is-portrait .teum-logo-art {
+    width: min(100%, 240px);
   }
 
   .modern-mode-pill {
-    padding: 0.4rem 0.25rem;
-    font-size: 0.71rem;
+    padding: 0.44rem 0.25rem;
+    font-size: 0.72rem;
   }
 
   .title-best-block span {

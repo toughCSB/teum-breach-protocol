@@ -53,27 +53,23 @@ const FACILITY_FRAG = /* glsl */ `
       tint = mix(tint, vec3(1.0, 0.82, 0.38), uChrono * 0.65);
     }
 
-    // 딥 인더스트리얼 톤 매핑: 디테일은 생생하게 살리되 플레이층 대비를 100% 확보
+    // 생동감 넘치는 하이콘트라스트 사이버-아키텍처 톤 매핑 (칙칙함 0% + 선명한 네온 도관 보존!)
     float luma = dot(texCol, vec3(0.299, 0.587, 0.114));
-    vec3 graded = mix(vec3(luma), texCol, 0.92);
-    graded = graded * 0.68 + graded * tint * 0.34;
+    vec3 graded = mix(vec3(luma), texCol, 1.14);
+    graded = graded * 0.94 + graded * tint * 0.14;
 
-    // 2.5D 대기 원근감: 외곽 시네마틱 비네트 + 중앙 심도 암화
+    // 2.5D 깊이감: 외곽 네온 구조물은 100% 화려하게 살리고, 중앙 게임판 아래만 은은히 눌러 대비 극대화
     vec2 c = vUv - 0.5;
-    float dist = length(c * vec2(1.15, 1.0));
-    float outerVignette = smoothstep(1.02, 0.24, dist);
-    float centerDepth = 1.0 - 0.24 * smoothstep(0.36, 0.02, dist);
-    graded *= (0.48 + 0.52 * outerVignette) * centerDepth;
+    float dist = length(c * vec2(1.1, 1.0));
+    float outerVignette = smoothstep(1.18, 0.34, dist);
+    float centerDepth = 1.0 - 0.22 * smoothstep(0.32, 0.02, dist);
+    graded *= (0.76 + 0.24 * outerVignette) * centerDepth;
 
-    // 은은한 스윕 스캔 림 & 섹터/마일스톤 광학 파동
-    float ringWave = exp(-pow((dist - fract(t * 0.14) * 0.85) * 14.0, 2.0)) * (0.04 + uPulse * 0.16);
+    // 은은한 에너지 펄스 링 & 섹터 전환/마일스톤 광학 파동
+    float ringWave = exp(-pow((dist - fract(t * 0.15) * 0.92) * 14.0, 2.0)) * (0.045 + uPulse * 0.18);
     graded += tint * ringWave;
 
-    // 극미세 필름 그레인 (디지털 플랫 느낌 제거)
-    float grain = fract(sin(dot(vUv * 512.0 + t * 0.3, vec2(12.9898, 78.233))) * 43758.5453);
-    graded += (grain - 0.5) * 0.014;
-
-    gl_FragColor = vec4(clamp(graded, 0.0, 0.78), 1.0);
+    gl_FragColor = vec4(clamp(graded, 0.0, 0.96), 1.0);
   }
 `;
 
@@ -231,14 +227,14 @@ export class CosmicBackdrop3D {
   }
 
   /**
-   * 화면 종횡비가 변해도(16:9 / 1050×2076 세로 / 390×844 모바일) 배경 시설 이미지가
-   * 왜곡·잘림 없이 100% 풀스크린을 채우도록 평면 스케일과 cover UV 비율을 동기화합니다.
+   * 현재 카메라 거리·FOV·오프셋 기준 Z=-400 평면의 실제 가시 영역에 1:1 풀프레임으로
+   * 정확히 피팅해, 4섹터 하이엔드 아트의 외곽 네온 도관과 아키텍처가 100% 화면 안에 들어오게 합니다.
    */
-  setViewportAspect(aspect: number): void {
-    const safe = Math.max(0.35, Math.min(3.5, aspect));
-    const baseH = 1520;
-    const w = Math.max(1520, baseH * safe * 1.18);
-    const h = Math.max(1520, (w / safe) * 1.08);
+  setViewportFit(visibleW: number, visibleH: number, offsetX: number = 0, offsetY: number = 0): void {
+    const pad = 1.1; // 카메라 미세 틸트/호흡 여유분 10%
+    const w = Math.max(400, visibleW * pad);
+    const h = Math.max(300, visibleH * pad);
+    this.planeMesh.position.set(offsetX, offsetY, -400);
     this.planeMesh.scale.set(w / 2560, h / 1440, 1);
     (this.planeMat.uniforms.uPlaneAspect.value as THREE.Vector2).set(w / h, 1);
   }
