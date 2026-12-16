@@ -1,98 +1,109 @@
 import * as THREE from 'three';
-import { ARENA_BOUNDS } from '../contracts/sim.js';
+import { ARENA_BOUNDS } from '../contracts/sim';
 
-const NEBULA_VERT = `varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}`;
-
-/**
- * 4개 섹터 심연 대기 GLSL 셰이더
- * - 섹터별 고유 색온도와 깊이로 3D 기계 구조물의 실루엣을 살리고,
- *   중앙 아레나 뒤쪽은 어둡게 눌러 전투 가독성을 최우선으로 보호합니다.
- */
-const NEBULA_FRAG = `varying vec2 vUv;
-uniform float uTime;
-uniform vec3 uColorA;
-uniform vec3 uColorB;
-uniform vec3 uColorC;
-uniform float uPulse;
-
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
-    mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-    u.y
-  );
-}
-
-float fbm(vec2 p) {
-  float v = 0.0;
-  float a = 0.52;
-  for (int i = 0; i < 4; i++) {
-    v += a * noise(p);
-    p = p * 2.04 + vec2(1.7, 9.2);
-    a *= 0.5;
+const FACILITY_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
-  return v;
-}
+`;
 
-void main() {
-  vec2 p = (vUv - 0.5) * vec2(1.9, 1.25);
-  float dist = length(p);
+const FACILITY_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform float uPulse;
+  uniform float uBlend;
+  uniform float uHasCurr;
+  uniform float uHasNext;
+  uniform float uChrono;
+  uniform vec2 uPlaneAspect;
+  uniform vec3 uTintCurr;
+  uniform vec3 uTintNext;
+  uniform sampler2D uTexCurr;
+  uniform sampler2D uTexNext;
+  varying vec2 vUv;
 
-  float n1 = fbm(p * 2.1 + vec2(uTime * 0.04, -uTime * 0.025));
-  float n2 = fbm(p * 3.5 - vec2(uTime * 0.03, uTime * 0.045) + n1 * 0.85);
-  float band = smoothstep(0.26, 0.85, n1 * 0.6 + n2 * 0.45);
+  vec2 coverUv(vec2 uv, float targetAspect, float texAspect) {
+    vec2 centered = uv - 0.5;
+    if (targetAspect > texAspect) {
+      centered.y *= texAspect / targetAspect;
+    } else {
+      centered.x *= targetAspect / texAspect;
+    }
+    return centered + 0.5;
+  }
 
-  vec3 col = vec3(0.006, 0.010, 0.022);
-  col += uColorA * band * 0.16;
-  col += uColorB * smoothstep(0.46, 0.92, n2) * 0.14;
+  void main() {
+    float t = uTime;
+    float breathe = 1.0 - 0.018 * sin(t * 0.45) - uPulse * 0.022;
+    vec2 baseUv = coverUv(vUv, uPlaneAspect.x, 16.0 / 9.0);
+    vec2 drift = vec2(sin(t * 0.19) * 0.006, cos(t * 0.15) * 0.005);
+    vec2 uv = (baseUv - 0.5) * breathe + 0.5 + drift;
+    uv = clamp(uv, 0.002, 0.998);
 
-  float ringGlow = exp(-pow((dist - 0.54) * 3.5, 2.0));
-  col += uColorC * ringGlow * (0.10 + uPulse * 0.16);
+    vec3 fallbackA = mix(vec3(0.02, 0.04, 0.08), uTintCurr * 0.22, smoothstep(0.95, 0.1, length(vUv - 0.5)));
+    vec3 fallbackB = mix(vec3(0.02, 0.04, 0.08), uTintNext * 0.22, smoothstep(0.95, 0.1, length(vUv - 0.5)));
 
-  float centerPit = smoothstep(0.10, 0.50, dist);
-  col *= (0.34 + 0.66 * centerPit);
+    vec3 colCurr = uHasCurr > 0.5 ? texture2D(uTexCurr, uv).rgb : fallbackA;
+    vec3 colNext = uHasNext > 0.5 ? texture2D(uTexNext, uv).rgb : fallbackB;
+    vec3 texCol = mix(colCurr, colNext, smoothstep(0.0, 1.0, uBlend));
 
-  float edgeFade = smoothstep(1.42, 0.24, dist);
-  col *= (0.34 + 0.66 * edgeFade);
+    vec3 tint = mix(uTintCurr, uTintNext, smoothstep(0.0, 1.0, uBlend));
+    if (uChrono > 0.01) {
+      tint = mix(tint, vec3(1.0, 0.82, 0.38), uChrono * 0.65);
+    }
 
-  gl_FragColor = vec4(col, 1.0);
-}`;
+    // 딥 인더스트리얼 톤 매핑: 디테일은 생생하게 살리되 플레이층 대비를 100% 확보
+    float luma = dot(texCol, vec3(0.299, 0.587, 0.114));
+    vec3 graded = mix(vec3(luma), texCol, 0.92);
+    graded = graded * 0.68 + graded * tint * 0.34;
 
-interface CryoCrystal {
-  group: THREE.Group;
-  baseDist: number;
-  baseZ: number;
-  angle: number;
-  phase: number;
-  speed: number;
-}
+    // 2.5D 대기 원근감: 외곽 시네마틱 비네트 + 중앙 심도 암화
+    vec2 c = vUv - 0.5;
+    float dist = length(c * vec2(1.15, 1.0));
+    float outerVignette = smoothstep(1.02, 0.24, dist);
+    float centerDepth = 1.0 - 0.24 * smoothstep(0.36, 0.02, dist);
+    graded *= (0.48 + 0.52 * outerVignette) * centerDepth;
 
-interface ForgeEmber {
+    // 은은한 스윕 스캔 림 & 섹터/마일스톤 광학 파동
+    float ringWave = exp(-pow((dist - fract(t * 0.14) * 0.85) * 14.0, 2.0)) * (0.04 + uPulse * 0.16);
+    graded += tint * ringWave;
+
+    // 극미세 필름 그레인 (디지털 플랫 느낌 제거)
+    float grain = fract(sin(dot(vUv * 512.0 + t * 0.3, vec2(12.9898, 78.233))) * 43758.5453);
+    graded += (grain - 0.5) * 0.014;
+
+    gl_FragColor = vec4(clamp(graded, 0.0, 0.78), 1.0);
+  }
+`;
+
+interface DriftParticle {
   x: number;
   y: number;
   z: number;
   vy: number;
-  vz: number;
+  vx: number;
   phase: number;
 }
 
+const SECTOR_BG_URLS: readonly string[] = [
+  '/assets/bg/sector_1.webp',
+  '/assets/bg/sector_2.webp',
+  '/assets/bg/sector_3.webp',
+  '/assets/bg/sector_4.webp',
+];
+
+const SECTOR_TINTS: readonly number[] = [
+  0x38bdf8, // 1: 크라이오 주조소 (아이스 시안)
+  0xf97316, // 2: 앰버 용광로 (용융 앰버)
+  0xa855f7, // 3: 고전압 발전소 (일렉트릭 바이올렛)
+  0x22d3ee, // 4: 코어 심층부 (딥 리액터 시안)
+];
+
 /**
- * 4개 섹터별 고유 3D 산업/SF 기계 구조물 & 환경 연출:
- * - 섹터 1 (크라이오 주조소): 3D PBR 냉각 배관 매니폴드 + 부유 육각 빙정 크리스탈 + 냉기 미스트 입자
- * - 섹터 2 (앰버 용광로): 거대 역회전 3D PBR 톱니 용광로 기어 링 + 가열 히트 배플 + 상승 용암 불티
- * - 섹터 3 (고전압 발전소): 외곽 8기 3D 테슬라 파일런 타워 + 실시간 지그재그 전기 아크 방전
- * - 섹터 4 (코어 심층부): 3축 교차 회전 3D 리액터 짐벌 코어 + 수렴 에너지 링
+ * 4개 섹터별 하이엔드 산업/SF 시설 2.5D 시네마틱 GLSL 백드롭:
+ * - 로우폴리 3D 원기둥/도넛을 완전 철거하고, 4종 고해상도 산업 격리 시설 키아트 +
+ *   2.5D 패럴랙스/호흡 GLSL 셰이더 + 섹터 크로스페이드 + 미세 대기 입자로 구성합니다.
  */
 export class CosmicBackdrop3D {
   readonly group = new THREE.Group();
@@ -100,518 +111,149 @@ export class CosmicBackdrop3D {
   private readonly centerX = ARENA_BOUNDS.x + ARENA_BOUNDS.w / 2;
   private readonly centerY = -(ARENA_BOUNDS.y + ARENA_BOUNDS.h / 2);
 
-  private readonly nebulaMat: THREE.ShaderMaterial;
-  private readonly nebulaMesh: THREE.Mesh;
+  private readonly planeMat: THREE.ShaderMaterial;
+  private readonly planeGeo: THREE.PlaneGeometry;
+  private readonly planeMesh: THREE.Mesh;
 
-  // 섹터별 전용 3D 아키텍처 그룹
-  private readonly cryoGroup = new THREE.Group();
-  private readonly forgeGroup = new THREE.Group();
-  private readonly voltaicGroup = new THREE.Group();
-  private readonly coreGroup = new THREE.Group();
+  private readonly textures: Array<THREE.Texture | null> = [null, null, null, null];
+  private readonly dummyTex: THREE.DataTexture;
 
-  // 1. 크라이오 구조물
-  private readonly cryoCrystals: CryoCrystal[] = [];
-  private readonly cryoPipeRing = new THREE.Group();
-  private readonly cryoMistPoints: THREE.Points;
+  private activeSector = 1;
+  private prevSector = 1;
+  private blendProgress = 1;
+  private chronoSmooth = 0;
 
-  // 2. 앰버 용광로 구조물
-  private readonly forgeGearOuter = new THREE.Group();
-  private readonly forgeGearInner = new THREE.Group();
-  private readonly forgeEmbers: ForgeEmber[] = [];
-  private readonly forgeEmberPos: Float32Array;
-  private readonly forgeEmberAttr: THREE.BufferAttribute;
-  private readonly forgeEmberPoints: THREE.Points;
+  // 절제된 미세 대기 입자 (냉기 미스트 / 용광로 불티 / 고전압 스파크 / 코어 더스트)
+  private readonly particles: DriftParticle[] = [];
+  private readonly particlePos: Float32Array;
+  private readonly particleAttr: THREE.BufferAttribute;
+  private readonly particleGeo: THREE.BufferGeometry;
+  private readonly particleMat: THREE.PointsMaterial;
+  private readonly particlePoints: THREE.Points;
 
-  // 3. 고전압 발전소 구조물
-  private readonly voltaicTowers: THREE.Group[] = [];
-  private readonly voltaicTowerTips: THREE.Vector3[] = [];
-  private readonly arcPos: Float32Array;
-  private readonly arcPosAttr: THREE.BufferAttribute;
-  private readonly arcLines: THREE.LineSegments;
-  private arcRefreshTimer = 0;
-
-  // 4. 코어 심층부 구조물
-  private readonly coreGimbalA = new THREE.Group();
-  private readonly coreGimbalB = new THREE.Group();
-  private readonly coreGimbalC = new THREE.Group();
-
-  // 공통 원거리 심도 입자
-  private readonly starPoints: THREE.Points;
-  private readonly starGeo: THREE.BufferGeometry;
-  private readonly starMat: THREE.PointsMaterial;
-
-  private readonly colA = new THREE.Color(0x0b58dc);
-  private readonly colB = new THREE.Color(0x3a20b8);
-  private readonly colC = new THREE.Color(0x28c8ff);
-
-  // 공유 재질 (해제 추적)
-  private readonly ownedGeos: THREE.BufferGeometry[] = [];
-  private readonly ownedMats: THREE.Material[] = [];
+  private readonly tmpColorA = new THREE.Color();
+  private readonly tmpColorB = new THREE.Color();
 
   constructor() {
     this.group.position.set(this.centerX, this.centerY, 0);
 
-    // 0. GLSL 심연 배경 평면 (Z = -440)
-    this.nebulaMat = new THREE.ShaderMaterial({
-      vertexShader: NEBULA_VERT,
-      fragmentShader: NEBULA_FRAG,
+    // 1×1 딥 네이비 더미 텍스처 (초기 로드 및 Node 테스트 환경 안전 폴백)
+    const pixel = new Uint8Array([8, 13, 24, 255]);
+    this.dummyTex = new THREE.DataTexture(pixel, 1, 1, THREE.RGBAFormat);
+    this.dummyTex.needsUpdate = true;
+
+    this.planeMat = new THREE.ShaderMaterial({
+      vertexShader: FACILITY_VERT,
+      fragmentShader: FACILITY_FRAG,
       uniforms: {
         uTime: { value: 0 },
-        uColorA: { value: this.colA.clone() },
-        uColorB: { value: this.colB.clone() },
-        uColorC: { value: this.colC.clone() },
         uPulse: { value: 0 },
+        uBlend: { value: 1 },
+        uHasCurr: { value: 0 },
+        uHasNext: { value: 0 },
+        uChrono: { value: 0 },
+        uPlaneAspect: { value: new THREE.Vector2(16 / 9, 1) },
+        uTintCurr: { value: new THREE.Color(SECTOR_TINTS[0]) },
+        uTintNext: { value: new THREE.Color(SECTOR_TINTS[0]) },
+        uTexCurr: { value: this.dummyTex },
+        uTexNext: { value: this.dummyTex },
       },
       depthWrite: false,
     });
-    const nebulaGeo = this.trackGeo(new THREE.PlaneGeometry(2600, 1900));
-    this.nebulaMesh = new THREE.Mesh(nebulaGeo, this.nebulaMat);
-    this.nebulaMesh.position.set(0, 0, -440);
-    this.group.add(this.nebulaMesh);
 
-    // ==================== 섹터 1: 크라이오 주조소 (냉각 배관 + 육각 빙정) ====================
-    const cryoMetalMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x1e334a,
-        metalness: 0.85,
-        roughness: 0.28,
-        emissive: 0x062038,
-        emissiveIntensity: 0.45,
-      }),
-    );
-    const cryoTubeMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x162b42,
-        metalness: 0.78,
-        roughness: 0.22,
-        emissive: 0x1890e8,
-        emissiveIntensity: 0.55,
-      }),
-    );
-    const cryoIceMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x164a78,
-        metalness: 0.35,
-        roughness: 0.14,
-        emissive: 0x1ca8ff,
-        emissiveIntensity: 0.45,
-        transparent: true,
-        opacity: 0.62,
-      }),
-    );
-    const cryoWireMat = this.trackMat(
-      new THREE.LineBasicMaterial({
-        color: new THREE.Color(0x52dcff).multiplyScalar(1.2),
-        transparent: true,
-        opacity: 0.72,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
+    this.planeGeo = new THREE.PlaneGeometry(2560, 1440);
+    this.planeMesh = new THREE.Mesh(this.planeGeo, this.planeMat);
+    this.planeMesh.position.set(0, 0, -400);
+    this.group.add(this.planeMesh);
 
-    // 8방향 방사형 산업 냉각 배관 매니폴드 + 플랜지 링
-    const pipeGeo = this.trackGeo(new THREE.CylinderGeometry(7, 7, 250, 10));
-    const collarGeo = this.trackGeo(new THREE.CylinderGeometry(11.5, 11.5, 14, 8));
-    const manifoldRingGeo = this.trackGeo(new THREE.TorusGeometry(305, 5.5, 8, 48));
-    const manifoldRing = new THREE.Mesh(manifoldRingGeo, cryoMetalMat);
-    manifoldRing.position.z = -95;
-    this.cryoPipeRing.add(manifoldRing);
-
-    const innerConduitGeo = this.trackGeo(new THREE.TorusGeometry(278, 2.2, 6, 48));
-    const innerConduit = new THREE.Mesh(innerConduitGeo, cryoTubeMat);
-    innerConduit.position.z = -84;
-    this.cryoPipeRing.add(innerConduit);
-
-    for (let i = 0; i < 8; i++) {
-      const ang = (i / 8) * Math.PI * 2 + Math.PI / 8;
-      const arm = new THREE.Group();
-      const pipe = new THREE.Mesh(pipeGeo, cryoMetalMat);
-      pipe.rotation.z = Math.PI / 2;
-      arm.add(pipe);
-      for (const offset of [-55, 15, 78]) {
-        const col = new THREE.Mesh(collarGeo, cryoTubeMat);
-        col.rotation.z = Math.PI / 2;
-        col.position.x = offset;
-        arm.add(col);
-      }
-      arm.rotation.z = ang;
-      arm.position.set(Math.cos(ang) * 415, Math.sin(ang) * 415, -108);
-      this.cryoPipeRing.add(arm);
-    }
-    this.cryoGroup.add(this.cryoPipeRing);
-
-    // 부유하는 12개 육각 빙정 크리스탈 기둥
-    const hexGeo = this.trackGeo(new THREE.CylinderGeometry(14, 10, 150, 6));
-    const hexEdges = this.trackGeo(new THREE.EdgesGeometry(hexGeo));
-    for (let i = 0; i < 12; i++) {
-      const ang = (i / 12) * Math.PI * 2;
-      const g = new THREE.Group();
-      const mesh = new THREE.Mesh(hexGeo, cryoIceMat);
-      const wire = new THREE.LineSegments(hexEdges, cryoWireMat);
-      mesh.rotation.z = Math.PI / 2;
-      wire.rotation.z = Math.PI / 2;
-      g.add(mesh, wire);
-
-      const baseDist = i % 2 === 0 ? 390 : 352;
-      const baseZ = i % 2 === 0 ? -78 : -158;
-      g.rotation.z = ang;
-      g.rotation.y = (i % 2 === 0 ? 0.22 : -0.28) * (Math.cos(ang) >= 0 ? -1 : 1);
-      g.position.set(Math.cos(ang) * baseDist, Math.sin(ang) * baseDist, baseZ);
-      this.cryoGroup.add(g);
-      this.cryoCrystals.push({
-        group: g,
-        baseDist,
-        baseZ,
-        angle: ang,
-        phase: i * 0.7,
-        speed: 0.55 + (i % 4) * 0.14,
+    // 브라우저 환경에서 4섹터 하이엔드 시설 텍스처 비동기 로드
+    if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+      const loader = new THREE.TextureLoader();
+      SECTOR_BG_URLS.forEach((url, idx) => {
+        loader.load(
+          url,
+          (tex) => {
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.magFilter = THREE.LinearFilter;
+            tex.wrapS = THREE.ClampToEdgeWrapping;
+            tex.wrapT = THREE.ClampToEdgeWrapping;
+            this.textures[idx] = tex;
+            this.syncSectorTextures();
+          },
+          undefined,
+          () => {
+            // 실패 시 폴백 셰이더 유지
+          },
+        );
       });
     }
 
-    // 차가운 크라이오 냉기 입자
-    const mistCount = 260;
-    const mistPos = new Float32Array(mistCount * 3);
-    for (let i = 0; i < mistCount; i++) {
-      const a = (i / mistCount) * Math.PI * 2 + (i % 7) * 0.19;
-      const r = 210 + ((i * 73) % 340);
-      mistPos[i * 3] = Math.cos(a) * r;
-      mistPos[i * 3 + 1] = Math.sin(a) * r;
-      mistPos[i * 3 + 2] = -210 + ((i * 41) % 240);
-    }
-    const mistGeo = this.trackGeo(new THREE.BufferGeometry());
-    mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
-    const mistMat = this.trackMat(
-      new THREE.PointsMaterial({
-        color: 0x8be9ff,
-        size: 3.4,
-        transparent: true,
-        opacity: 0.48,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    this.cryoMistPoints = new THREE.Points(mistGeo, mistMat);
-    this.cryoGroup.add(this.cryoMistPoints);
-    this.group.add(this.cryoGroup);
-
-    // ==================== 섹터 2: 앰버 용광로 (역회전 거대 PBR 기어 + 상승 불티) ====================
-    const forgeIronMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x3b2418,
-        metalness: 0.88,
-        roughness: 0.34,
-        emissive: 0x4a1604,
-        emissiveIntensity: 0.42,
-      }),
-    );
-    const forgeHotMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x7a2b0a,
-        metalness: 0.55,
-        roughness: 0.25,
-        emissive: 0xff6e1a,
-        emissiveIntensity: 1.05,
-      }),
-    );
-    const forgeEdgeMat = this.trackMat(
-      new THREE.LineBasicMaterial({
-        color: new THREE.Color(0xffa038).multiplyScalar(1.25),
-        transparent: true,
-        opacity: 0.75,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-
-    // 외곽 거대 용광로 기어 링 + 16개 중장갑 기어 톱니
-    const outerGearRim = new THREE.Mesh(
-      this.trackGeo(new THREE.TorusGeometry(330, 14, 8, 48)),
-      forgeIronMat,
-    );
-    this.forgeGearOuter.add(outerGearRim);
-    const toothGeo = this.trackGeo(new THREE.BoxGeometry(48, 24, 30));
-    const toothEdges = this.trackGeo(new THREE.EdgesGeometry(toothGeo));
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2;
-      const tg = new THREE.Group();
-      const tm = new THREE.Mesh(toothGeo, i % 2 === 0 ? forgeIronMat : forgeHotMat);
-      const tw = new THREE.LineSegments(toothEdges, forgeEdgeMat);
-      tg.add(tm, tw);
-      tg.rotation.z = a;
-      tg.position.set(Math.cos(a) * 358, Math.sin(a) * 358, 0);
-      this.forgeGearOuter.add(tg);
-    }
-    this.forgeGearOuter.position.z = -115;
-    this.forgeGroup.add(this.forgeGearOuter);
-
-    // 내부 역회전 열교환 배플 링 (10개 방사형 용광 슬래브)
-    const innerRing = new THREE.Mesh(
-      this.trackGeo(new THREE.TorusGeometry(265, 7, 8, 36)),
-      forgeHotMat,
-    );
-    this.forgeGearInner.add(innerRing);
-    const baffleGeo = this.trackGeo(new THREE.BoxGeometry(92, 14, 18));
-    for (let i = 0; i < 10; i++) {
-      const a = (i / 10) * Math.PI * 2;
-      const b = new THREE.Mesh(baffleGeo, forgeIronMat);
-      b.rotation.z = a + 0.25;
-      b.position.set(Math.cos(a) * 295, Math.sin(a) * 295, 0);
-      this.forgeGearInner.add(b);
-    }
-    this.forgeGearInner.position.z = -175;
-    this.forgeGroup.add(this.forgeGearInner);
-
-    // 아래에서 위로 치솟는 220개 용광로 불티(Embers)
-    const emberCount = 220;
-    this.forgeEmberPos = new Float32Array(emberCount * 3);
-    for (let i = 0; i < emberCount; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const x = side * (170 + ((i * 59) % 340));
-      const y = -420 + ((i * 83) % 840);
-      const z = -220 + ((i * 47) % 240);
-      this.forgeEmbers.push({
-        x,
-        y,
-        z,
-        vy: 38 + (i % 7) * 14,
-        vz: 12 + (i % 5) * 6,
-        phase: i * 0.5,
-      });
-      this.forgeEmberPos[i * 3] = x;
-      this.forgeEmberPos[i * 3 + 1] = y;
-      this.forgeEmberPos[i * 3 + 2] = z;
-    }
-    const emberGeo = this.trackGeo(new THREE.BufferGeometry());
-    this.forgeEmberAttr = new THREE.BufferAttribute(this.forgeEmberPos, 3);
-    this.forgeEmberAttr.setUsage(THREE.DynamicDrawUsage);
-    emberGeo.setAttribute('position', this.forgeEmberAttr);
-    const emberMat = this.trackMat(
-      new THREE.PointsMaterial({
-        color: 0xffb347,
-        size: 4.2,
-        transparent: true,
-        opacity: 0.85,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    this.forgeEmberPoints = new THREE.Points(emberGeo, emberMat);
-    this.forgeGroup.add(this.forgeEmberPoints);
-    this.forgeGroup.visible = false;
-    this.group.add(this.forgeGroup);
-
-    // ==================== 섹터 3: 고전압 발전소 (8기 테슬라 코일 타워 + 실시간 3D 전기 아크) ====================
-    const voltTowerMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x1e1838,
-        metalness: 0.86,
-        roughness: 0.24,
-        emissive: 0x3b1278,
-        emissiveIntensity: 0.55,
-      }),
-    );
-    const voltCoilMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x6236cc,
-        metalness: 0.4,
-        roughness: 0.2,
-        emissive: 0xac73ff,
-        emissiveIntensity: 1.1,
-      }),
-    );
-    const pylonBodyGeo = this.trackGeo(new THREE.CylinderGeometry(8, 16, 150, 6));
-    const coilRingGeo = this.trackGeo(new THREE.TorusGeometry(19, 3.2, 6, 16));
-    const tipSphereGeo = this.trackGeo(new THREE.OctahedronGeometry(11, 0));
-
-    for (let i = 0; i < 8; i++) {
-      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-      const dist = 345;
-      const tg = new THREE.Group();
-      const body = new THREE.Mesh(pylonBodyGeo, voltTowerMat);
-      body.rotation.z = Math.PI / 2;
-      tg.add(body);
-
-      for (const cx of [-42, -14, 14, 42]) {
-        const ring = new THREE.Mesh(coilRingGeo, voltCoilMat);
-        ring.rotation.y = Math.PI / 2;
-        ring.position.x = cx;
-        tg.add(ring);
-      }
-      const tip = new THREE.Mesh(tipSphereGeo, voltCoilMat);
-      tip.position.x = -76;
-      tg.add(tip);
-
-      tg.rotation.z = a;
-      const tx = Math.cos(a) * dist;
-      const ty = Math.sin(a) * dist;
-      const tz = -88 - (i % 2) * 32;
-      tg.position.set(tx, ty, tz);
-      this.voltaicGroup.add(tg);
-      this.voltaicTowers.push(tg);
-      // 아크가 튈 타워 안쪽 팁 위치
-      this.voltaicTowerTips.push(
-        new THREE.Vector3(Math.cos(a) * (dist - 76), Math.sin(a) * (dist - 76), tz),
-      );
-    }
-
-    // 타워 사이를 지직거리며 연결하는 8개 지그재그 전기 아크 (각 6세그먼트 = 48선분 = 96정점)
-    this.arcPos = new Float32Array(8 * 6 * 2 * 3);
-    const arcGeo = this.trackGeo(new THREE.BufferGeometry());
-    this.arcPosAttr = new THREE.BufferAttribute(this.arcPos, 3);
-    this.arcPosAttr.setUsage(THREE.DynamicDrawUsage);
-    arcGeo.setAttribute('position', this.arcPosAttr);
-    const arcMat = this.trackMat(
-      new THREE.LineBasicMaterial({
-        color: new THREE.Color(0xcfa6ff).multiplyScalar(1.55),
-        transparent: true,
-        opacity: 0.88,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-    this.arcLines = new THREE.LineSegments(arcGeo, arcMat);
-    this.arcLines.frustumCulled = false;
-    this.voltaicGroup.add(this.arcLines);
-    this.voltaicGroup.visible = false;
-    this.group.add(this.voltaicGroup);
-
-    // ==================== 섹터 4: 코어 심층부 (3축 리액터 짐벌 + 수렴 에너지 아키텍처) ====================
-    const coreAlloyMat = this.trackMat(
-      new THREE.MeshStandardMaterial({
-        color: 0x26354a,
-        metalness: 0.92,
-        roughness: 0.18,
-        emissive: 0x104068,
-        emissiveIntensity: 0.55,
-      }),
-    );
-    const coreWireMat = this.trackMat(
-      new THREE.LineBasicMaterial({
-        color: new THREE.Color(0x7cf8ff).multiplyScalar(1.35),
-        transparent: true,
-        opacity: 0.82,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-      }),
-    );
-
-    const buildGimbalRing = (radius: number, tube: number, segs: number, target: THREE.Group) => {
-      const torusGeo = this.trackGeo(new THREE.TorusGeometry(radius, tube, 8, segs));
-      const torusEdges = this.trackGeo(new THREE.EdgesGeometry(torusGeo, 24));
-      target.add(new THREE.Mesh(torusGeo, coreAlloyMat));
-      target.add(new THREE.LineSegments(torusEdges, coreWireMat));
-      const nodeGeo = this.trackGeo(new THREE.OctahedronGeometry(tube * 2.2, 0));
-      for (let i = 0; i < 4; i++) {
-        const a = (i / 4) * Math.PI * 2;
-        const n = new THREE.Mesh(nodeGeo, coreAlloyMat);
-        n.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0);
-        target.add(n);
-      }
-    };
-    buildGimbalRing(295, 7, 36, this.coreGimbalA);
-    buildGimbalRing(348, 8.5, 42, this.coreGimbalB);
-    buildGimbalRing(405, 10, 48, this.coreGimbalC);
-    this.coreGimbalA.position.z = -110;
-    this.coreGimbalB.position.z = -155;
-    this.coreGimbalC.position.z = -205;
-    this.coreGroup.add(this.coreGimbalA, this.coreGimbalB, this.coreGimbalC);
-    this.coreGroup.visible = false;
-    this.group.add(this.coreGroup);
-
-    // ==================== 공통 심도 별빛 파티클 ====================
-    const starCount = 640;
-    const positions = new Float32Array(starCount * 3);
-    const colors = new Float32Array(starCount * 3);
-    let seed = 88421;
+    // 절제된 미세 대기 먼지/불티 파티클 160개
+    const count = 160;
+    this.particlePos = new Float32Array(count * 3);
+    let seed = 44129;
     const rand = () => {
       seed = (seed * 1664525 + 1013904223) >>> 0;
       return seed / 0xffffffff;
     };
-    for (let i = 0; i < starCount; i++) {
-      const r = 160 + rand() * 740;
-      const a = rand() * Math.PI * 2;
-      positions[i * 3] = Math.cos(a) * r;
-      positions[i * 3 + 1] = Math.sin(a) * r;
-      positions[i * 3 + 2] = -380 + rand() * 440;
-
-      const tint = rand();
-      if (tint < 0.55) {
-        colors[i * 3] = 0.55;
-        colors[i * 3 + 1] = 0.85;
-        colors[i * 3 + 2] = 1.35;
-      } else if (tint < 0.85) {
-        colors[i * 3] = 0.82;
-        colors[i * 3 + 1] = 0.52;
-        colors[i * 3 + 2] = 1.3;
-      } else {
-        colors[i * 3] = 1.2;
-        colors[i * 3 + 1] = 1.25;
-        colors[i * 3 + 2] = 1.35;
-      }
+    for (let i = 0; i < count; i++) {
+      const x = (rand() * 2 - 1) * 620;
+      const y = (rand() * 2 - 1) * 480;
+      const z = -260 + rand() * 210;
+      this.particles.push({
+        x,
+        y,
+        z,
+        vx: (rand() - 0.5) * 10,
+        vy: 8 + rand() * 18,
+        phase: rand() * Math.PI * 2,
+      });
+      this.particlePos[i * 3] = x;
+      this.particlePos[i * 3 + 1] = y;
+      this.particlePos[i * 3 + 2] = z;
     }
-    this.starGeo = new THREE.BufferGeometry();
-    this.starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    this.starGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    this.starMat = new THREE.PointsMaterial({
-      size: 2.5,
-      vertexColors: true,
+    this.particleGeo = new THREE.BufferGeometry();
+    this.particleAttr = new THREE.BufferAttribute(this.particlePos, 3);
+    this.particleAttr.setUsage(THREE.DynamicDrawUsage);
+    this.particleGeo.setAttribute('position', this.particleAttr);
+    this.particleMat = new THREE.PointsMaterial({
+      color: 0x7dd3fc,
+      size: 2.6,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.42,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       sizeAttenuation: true,
     });
-    this.starPoints = new THREE.Points(this.starGeo, this.starMat);
-    this.group.add(this.starPoints);
-
-    this.rebuildVoltaicArcs(0);
+    this.particlePoints = new THREE.Points(this.particleGeo, this.particleMat);
+    this.group.add(this.particlePoints);
   }
 
-  private trackGeo<T extends THREE.BufferGeometry>(g: T): T {
-    this.ownedGeos.push(g);
-    return g;
+  /**
+   * 화면 종횡비가 변해도(16:9 / 1050×2076 세로 / 390×844 모바일) 배경 시설 이미지가
+   * 왜곡·잘림 없이 100% 풀스크린을 채우도록 평면 스케일과 cover UV 비율을 동기화합니다.
+   */
+  setViewportAspect(aspect: number): void {
+    const safe = Math.max(0.35, Math.min(3.5, aspect));
+    const baseH = 1520;
+    const w = Math.max(1520, baseH * safe * 1.18);
+    const h = Math.max(1520, (w / safe) * 1.08);
+    this.planeMesh.scale.set(w / 2560, h / 1440, 1);
+    (this.planeMat.uniforms.uPlaneAspect.value as THREE.Vector2).set(w / h, 1);
   }
 
-  private trackMat<T extends THREE.Material>(m: T): T {
-    this.ownedMats.push(m);
-    return m;
-  }
-
-  private rebuildVoltaicArcs(time: number): void {
-    let idx = 0;
-    const n = this.voltaicTowerTips.length;
-    for (let i = 0; i < n; i++) {
-      const a = this.voltaicTowerTips[i];
-      const b = this.voltaicTowerTips[(i + 1) % n];
-      const segs = 6;
-      let prevX = a.x;
-      let prevY = a.y;
-      let prevZ = a.z;
-      for (let s = 1; s <= segs; s++) {
-        const f = s / segs;
-        let nx = a.x + (b.x - a.x) * f;
-        let ny = a.y + (b.y - a.y) * f;
-        let nz = a.z + (b.z - a.z) * f;
-        if (s < segs) {
-          const jitter = 22 * Math.sin(f * Math.PI);
-          const h1 = Math.sin(time * 29 + i * 7.1 + s * 13.7);
-          const h2 = Math.cos(time * 37 + i * 5.3 + s * 11.3);
-          nx += h1 * jitter;
-          ny += h2 * jitter;
-          nz += (h1 - h2) * jitter * 0.5;
-        }
-        this.arcPos[idx++] = prevX;
-        this.arcPos[idx++] = prevY;
-        this.arcPos[idx++] = prevZ;
-        this.arcPos[idx++] = nx;
-        this.arcPos[idx++] = ny;
-        this.arcPos[idx++] = nz;
-        prevX = nx;
-        prevY = ny;
-        prevZ = nz;
-      }
-    }
-    this.arcPosAttr.needsUpdate = true;
+  private syncSectorTextures(): void {
+    const prevIdx = Math.max(0, Math.min(3, this.prevSector - 1));
+    const nextIdx = Math.max(0, Math.min(3, this.activeSector - 1));
+    const prevTex = this.textures[prevIdx];
+    const nextTex = this.textures[nextIdx];
+    this.planeMat.uniforms.uTexCurr.value = prevTex ?? this.dummyTex;
+    this.planeMat.uniforms.uTexNext.value = nextTex ?? this.dummyTex;
+    this.planeMat.uniforms.uHasCurr.value = prevTex ? 1 : 0;
+    this.planeMat.uniforms.uHasNext.value = nextTex ? 1 : 0;
+    (this.planeMat.uniforms.uTintCurr.value as THREE.Color).setHex(SECTOR_TINTS[prevIdx]);
+    (this.planeMat.uniforms.uTintNext.value as THREE.Color).setHex(SECTOR_TINTS[nextIdx]);
   }
 
   update(
@@ -622,94 +264,57 @@ export class CosmicBackdrop3D {
     reducedMotion: boolean,
   ): void {
     const t = reducedMotion ? 0 : time;
-    this.nebulaMat.uniforms.uTime.value = t;
-    this.nebulaMat.uniforms.uPulse.value = pulseStrength;
+    const clamped = Math.max(1, Math.min(4, Math.round(sector)));
 
-    // 1. 섹터별 고유 3D 환경 그룹 전환 (단순 색 변경 X — 아키텍처 자체가 교체됨!)
-    const clampedSector = Math.max(1, Math.min(4, Math.round(sector)));
-    this.cryoGroup.visible = clampedSector === 1;
-    this.forgeGroup.visible = clampedSector === 2;
-    this.voltaicGroup.visible = clampedSector === 3;
-    this.coreGroup.visible = clampedSector >= 4;
-
-    if (chronoActive) {
-      this.colA.setHex(0xb87412);
-      this.colB.setHex(0x4b2478);
-      this.colC.setHex(0xffd66b);
-    } else if (clampedSector === 2) {
-      this.colA.setHex(0xc84e14);
-      this.colB.setHex(0x6e1432);
-      this.colC.setHex(0xff9a38);
-    } else if (clampedSector === 3) {
-      this.colA.setHex(0x6c24e8);
-      this.colB.setHex(0x1644c8);
-      this.colC.setHex(0xc070ff);
-    } else if (clampedSector >= 4) {
-      this.colA.setHex(0x18a6ff);
-      this.colB.setHex(0x7c38ff);
-      this.colC.setHex(0x88faff);
-    } else {
-      this.colA.setHex(0x0b58dc);
-      this.colB.setHex(0x3a20b8);
-      this.colC.setHex(0x28c8ff);
+    if (clamped !== this.activeSector) {
+      this.prevSector = this.activeSector;
+      this.activeSector = clamped;
+      this.blendProgress = 0;
+      this.syncSectorTextures();
+    }
+    if (this.blendProgress < 1) {
+      this.blendProgress = Math.min(1, this.blendProgress + 0.025);
     }
 
-    (this.nebulaMat.uniforms.uColorA.value as THREE.Color).lerp(this.colA, 0.08);
-    (this.nebulaMat.uniforms.uColorB.value as THREE.Color).lerp(this.colB, 0.08);
-    (this.nebulaMat.uniforms.uColorC.value as THREE.Color).lerp(this.colC, 0.08);
+    const targetChrono = chronoActive ? 1 : 0;
+    this.chronoSmooth += (targetChrono - this.chronoSmooth) * 0.1;
 
-    // 2. 섹터별 고유 환경 애니메이션
-    if (this.cryoGroup.visible) {
-      this.cryoPipeRing.rotation.z = t * 0.032;
-      this.cryoMistPoints.rotation.z = -t * 0.04;
-      for (const c of this.cryoCrystals) {
-        const dist = c.baseDist + Math.sin(t * c.speed + c.phase) * 14 + pulseStrength * 22;
-        c.group.position.set(
-          Math.cos(c.angle) * dist,
-          Math.sin(c.angle) * dist,
-          c.baseZ + Math.cos(t * c.speed * 0.7 + c.phase) * 12,
-        );
-        c.group.rotation.x = t * 0.25 + c.phase;
+    this.planeMat.uniforms.uTime.value = t;
+    this.planeMat.uniforms.uPulse.value = pulseStrength;
+    this.planeMat.uniforms.uBlend.value = this.blendProgress;
+    this.planeMat.uniforms.uChrono.value = this.chronoSmooth;
+
+    // 파티클 색상을 현재 섹터 톤과 부드럽게 동기화
+    const tintHex = chronoActive ? 0xffd66b : SECTOR_TINTS[clamped - 1];
+    this.tmpColorA.setHex(tintHex).lerp(this.tmpColorB.setHex(0xffffff), 0.35);
+    this.particleMat.color.lerp(this.tmpColorA, 0.08);
+    this.particleMat.opacity = clamped === 2 ? 0.62 : 0.38;
+
+    if (!reducedMotion) {
+      const speedMul = clamped === 2 ? 1.85 : clamped === 3 ? 1.25 : 0.72;
+      for (let i = 0; i < this.particles.length; i++) {
+        const p = this.particles[i];
+        p.y += p.vy * speedMul * 0.016;
+        p.x += (p.vx + Math.sin(t * 0.9 + p.phase) * 7) * 0.016;
+        if (p.y > 490) p.y = -490;
+        if (p.x > 640) p.x = -640;
+        if (p.x < -640) p.x = 640;
+        this.particlePos[i * 3] = p.x;
+        this.particlePos[i * 3 + 1] = p.y;
+        this.particlePos[i * 3 + 2] = p.z;
       }
-    } else if (this.forgeGroup.visible) {
-      this.forgeGearOuter.rotation.z = t * 0.095;
-      this.forgeGearInner.rotation.z = -t * 0.145;
-      if (!reducedMotion) {
-        for (let i = 0; i < this.forgeEmbers.length; i++) {
-          const em = this.forgeEmbers[i];
-          em.y += em.vy * 0.016;
-          em.z += em.vz * 0.016;
-          if (em.y > 430) em.y = -430;
-          if (em.z > 60) em.z = -220;
-          this.forgeEmberPos[i * 3] = em.x + Math.sin(t * 2.2 + em.phase) * 14;
-          this.forgeEmberPos[i * 3 + 1] = em.y;
-          this.forgeEmberPos[i * 3 + 2] = em.z;
-        }
-        this.forgeEmberAttr.needsUpdate = true;
-      }
-    } else if (this.voltaicGroup.visible) {
-      for (let i = 0; i < this.voltaicTowers.length; i++) {
-        this.voltaicTowers[i].rotation.x = Math.sin(t * 1.4 + i) * 0.12;
-      }
-      this.arcRefreshTimer += 0.016;
-      if (!reducedMotion && this.arcRefreshTimer >= 0.09) {
-        this.arcRefreshTimer = 0;
-        this.rebuildVoltaicArcs(t);
-      }
-    } else if (this.coreGroup.visible) {
-      this.coreGimbalA.rotation.set(t * 0.16, t * 0.22, t * 0.12);
-      this.coreGimbalB.rotation.set(-t * 0.12, t * 0.14, -t * 0.18);
-      this.coreGimbalC.rotation.set(t * 0.08, -t * 0.1, t * 0.09);
+      this.particleAttr.needsUpdate = true;
     }
-
-    this.starPoints.rotation.z = t * 0.016;
   }
 
   dispose(): void {
-    this.nebulaMat.dispose();
-    for (const g of this.ownedGeos) g.dispose();
-    for (const m of this.ownedMats) m.dispose();
-    this.starGeo.dispose();
-    this.starMat.dispose();
+    this.planeGeo.dispose();
+    this.planeMat.dispose();
+    this.dummyTex.dispose();
+    for (const tex of this.textures) {
+      tex?.dispose();
+    }
+    this.particleGeo.dispose();
+    this.particleMat.dispose();
   }
 }

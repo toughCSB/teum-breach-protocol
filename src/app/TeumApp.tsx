@@ -1281,11 +1281,124 @@ export const TeumApp: React.FC = () => {
         </div>
       )}
 
-      {/* AAA 시네마틱 3-Zone 타이틀 화면 — 좌상단 3D 로고 / 좌중단 카드 없는 5행 커맨드 / 하단 풀-위드 전술 독 / 우측 60% 3D 격리실 */}
+      {/* 2026 모던 AAA 타이틀 화면 — 상단 글로벌 내비게이션 / 좌측 직관적 플레이 커맨드 / 우측 실시간 3D 격리실 */}
       {view === 'title' && modal !== 'hangar' && (
         <section className="title-overlay" aria-label="타이틀 화면">
+          {/* 데스크톱: 상단 초슬림 글로벌 내비게이션 바 (0.5초 만에 전 메뉴 파악!) */}
+          {!isPortraitLayout && !isShortLandscape && (
+            <header className="title-topbar" data-ui-interactive="true">
+              <div className="topbar-left">
+                <span className="topbar-mark" aria-hidden="true">
+                  <i className="topbar-mark-slit" />
+                </span>
+                <span className="topbar-brand">틈</span>
+              </div>
+
+              <nav className="topbar-nav" aria-label="주요 메뉴">
+                <button type="button" className="topbar-nav-item is-active" aria-current="page">
+                  플레이
+                </button>
+                <button
+                  type="button"
+                  className="topbar-nav-item"
+                  onClick={() => {
+                    soundRef.current?.playUiConfirm();
+                    setModal('hangar');
+                  }}
+                >
+                  기체 격납고
+                </button>
+                <button
+                  type="button"
+                  className="topbar-nav-item"
+                  onClick={() => {
+                    soundRef.current?.playUiConfirm();
+                    setCodexFocusKind(null);
+                    setModal('codex');
+                  }}
+                >
+                  <span>함정 도감</span>
+                  <span className="topbar-count mono-time">{discoveredTrapCount}/62</span>
+                </button>
+                <button
+                  type="button"
+                  className="topbar-nav-item"
+                  onClick={() => {
+                    soundRef.current?.playUiConfirm();
+                    setModal('leaderboard');
+                  }}
+                >
+                  <span>순위 · 업적</span>
+                  <span className="topbar-count mono-time">
+                    {profile.unlockedAchievements.length}/{ACHIEVEMENTS.length}
+                  </span>
+                </button>
+              </nav>
+
+              <div className="topbar-right">
+                <div className="topbar-best" title="현재 모드 최고 생존 기록">
+                  <span className="topbar-best-label">최고 기록</span>
+                  <strong className="display-num">
+                    {titleModeBestMs > 0 ? formatTimeMs(titleModeBestMs) : '00:00.00'}
+                  </strong>
+                </div>
+
+                <button
+                  type="button"
+                  className={`topbar-icon-btn ${settings.muted ? 'is-muted' : ''}`}
+                  aria-label={settings.muted ? '소리 켜기' : '소리 끄기'}
+                  title={settings.muted ? '소리 켜기' : '소리 끄기'}
+                  onClick={() => {
+                    soundRef.current?.playUiConfirm();
+                    updateSettings({ muted: !settings.muted });
+                  }}
+                >
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M3 7.5H6.5L11 4V16L6.5 12.5H3V7.5Z" fill="currentColor" />
+                    {settings.muted ? (
+                      <path
+                        d="M14 7.5L18 12.5M18 7.5L14 12.5"
+                        stroke="currentColor"
+                        strokeWidth="1.7"
+                        strokeLinecap="round"
+                      />
+                    ) : (
+                      <path
+                        d="M14 7.2C15.1 8 15.7 9 15.7 10C15.7 11 15.1 12 14 12.8"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        fill="none"
+                      />
+                    )}
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  className="topbar-settings-btn"
+                  onClick={() => {
+                    soundRef.current?.playUiConfirm();
+                    setModal('settings');
+                  }}
+                >
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.6" fill="none" />
+                    <path
+                      d="M10 2.5V4.8M10 15.2V17.5M2.5 10H4.8M15.2 10H17.5M4.7 4.7L6.3 6.3M13.7 13.7L15.3 15.3M15.3 4.7L13.7 6.3M6.3 13.7L4.7 15.3"
+                      stroke="currentColor"
+                      strokeWidth="1.5"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <span>환경 설정</span>
+                </button>
+              </div>
+            </header>
+          )}
+
+          {/* 좌측 히어로 플레이 커맨드 존 (로고 -> 모드 -> 기체 -> 플레이 시작) */}
           <div className="title-hero-column" data-ui-interactive="true">
-            {/* ZONE 1: 좌상단 나노바나나3 3D 로고 (+ 세로/모바일 우상단 퀵 사운드 버튼) */}
             <div className="title-brand-block">
               <TeumLogo hero={!isPortraitLayout && !isShortLandscape} compact={isShortLandscape} />
               {isPortraitLayout && (
@@ -1294,7 +1407,6 @@ export const TeumApp: React.FC = () => {
                     type="button"
                     className={`util-icon-btn ${settings.muted ? 'is-muted' : ''}`}
                     aria-label={settings.muted ? '소리 켜기' : '소리 끄기'}
-                    title={settings.muted ? '소리 켜기' : '소리 끄기'}
                     onClick={() => {
                       soundRef.current?.playUiConfirm();
                       updateSettings({ muted: !settings.muted });
@@ -1320,357 +1432,223 @@ export const TeumApp: React.FC = () => {
                       )}
                     </svg>
                   </button>
-                </div>
-              )}
-            </div>
-
-            {/* ZONE 2: 카드 없는 AAA 타이포그래피 5행 커맨드 메뉴 (세로/모바일에서는 하단 플로팅 독 내부로 배치) */}
-            <div className="title-command-dock">
-              {/* 세로/모바일 전용 상단 모드·최고기록 스트립 (데스크톱은 Zone 3 하단 바에 통합) */}
-              {(isPortraitLayout || isShortLandscape) && (
-                <div className="title-mode-row">
-                  <div className="mode-selector-strip" role="tablist" aria-label="게임 모드">
-                    {(
-                      [
-                        ['tactical', '택티컬'],
-                        ['pure', '퓨어 클래식'],
-                        ['daily', '오늘의 시드'],
-                      ] as const
-                    ).map(([m, label]) => (
-                      <button
-                        key={m}
-                        type="button"
-                        role="tab"
-                        aria-selected={profile.selectedMode === m}
-                        className={`mode-tab ${profile.selectedMode === m ? 'is-active' : ''}`}
-                        onClick={() => {
-                          soundRef.current?.playUiConfirm();
-                          const next = { ...profile, selectedMode: m };
-                          profileRef.current = next;
-                          attractNeedsResetRef.current = true;
-                          setProfile(next);
-                          saveProfile(next);
-                        }}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-
-                  <div className="title-best-block">
-                    <span>최고 기록</span>
-                    <strong className="display-num">
-                      {titleModeBestMs > 0 ? formatTimeMs(titleModeBestMs) : '00:00.00'}
-                    </strong>
-                  </div>
-                </div>
-              )}
-
-              {/* 1순위 히어로 커맨드 + 4대 서브 커맨드 (데스크톱: 카드 없는 순수 광학 타이포그래피 메뉴!) */}
-              <nav className="title-aaa-nav" aria-label="주요 메뉴">
-                <button
-                  type="button"
-                  className="aaa-cmd-item is-primary"
-                  onClick={() => {
-                    soundRef.current?.playUiConfirm();
-                    drillTargetRef.current = null;
-                    prepareRun({ mode: profile.selectedMode, chassis: profile.selectedChassis });
-                  }}
-                >
-                  <span className="cmd-blade" aria-hidden="true" />
-                  <span className="cmd-body">
-                    <span className="cmd-label-stack">
-                      <strong className="cmd-title">출격 개시</strong>
-                      <small className="cmd-sub">
-                        {selectedChassisSpec.nameKo} ·{' '}
-                        {profile.selectedMode === 'pure'
-                          ? '퓨어 클래식'
-                          : profile.selectedMode === 'daily'
-                            ? '오늘의 시드'
-                            : '택티컬'}
-                        {profile.selectedMode !== 'pure' ? ` · ${QUICK_SHIP_BADGE_KO[selectedChassisSpec.id]}` : ''}
-                      </small>
-                    </span>
-                    <span className="cmd-right">
-                      <kbd>ENTER</kbd>
-                      <svg viewBox="0 0 20 16" className="cmd-chevron" aria-hidden="true">
-                        <path
-                          d="M3 2.5L9 8L3 13.5M10.5 2.5L16.5 8L10.5 13.5"
-                          stroke="currentColor"
-                          strokeWidth="2.1"
-                          strokeLinecap="square"
-                          fill="none"
-                        />
-                      </svg>
-                    </span>
-                  </span>
-                </button>
-
-                {/* 세로/모바일에서는 5종 기체 퀵셀렉터를 출격 버튼 바로 아래에 배치 */}
-                {(isPortraitLayout || isShortLandscape) && (
-                  <div className="title-ship-section">
-                    <div className="quick-ship-strip" role="radiogroup" aria-label="기체 선택">
-                      {CHASSIS_LIST.map((ch) => {
-                        const active = ch.id === profile.selectedChassis;
-                        return (
-                          <button
-                            key={ch.id}
-                            type="button"
-                            role="radio"
-                            aria-checked={active}
-                            className={`quick-ship-pill ${active ? 'is-active' : ''}`}
-                            style={{ '--ship-color': ch.accentHex } as React.CSSProperties}
-                            onClick={() => {
-                              soundRef.current?.playUiConfirm();
-                              const next = { ...profile, selectedChassis: ch.id };
-                              profileRef.current = next;
-                              attractNeedsResetRef.current = true;
-                              setProfile(next);
-                              saveProfile(next);
-                            }}
-                          >
-                            <img src={shipSpriteUrl(ch.id)} alt="" className="quick-ship-thumb" />
-                            <strong>{ch.nameKo}</strong>
-                            <small>{QUICK_SHIP_BADGE_KO[ch.id]}</small>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                <div className="aaa-cmd-sublist">
                   <button
                     type="button"
-                    className="aaa-cmd-item tone-cyan"
-                    onClick={() => {
-                      soundRef.current?.playUiConfirm();
-                      setModal('hangar');
-                    }}
-                  >
-                    <span className="cmd-blade" aria-hidden="true" />
-                    <span className="cmd-body">
-                      <span className="cmd-left">
-                        <svg viewBox="0 0 20 20" className="cmd-icon" aria-hidden="true">
-                          <polygon
-                            points="10,2.5 16.5,14.5 10,12 3.5,14.5"
-                            stroke="currentColor"
-                            strokeWidth="1.7"
-                            fill="none"
-                          />
-                          <circle cx="10" cy="9.5" r="1.5" fill="currentColor" />
-                        </svg>
-                        <span className="cmd-title">기체 격납고</span>
-                      </span>
-                      <span className="cmd-meta display-num">5 UNITS</span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="aaa-cmd-item tone-crimson"
-                    onClick={() => {
-                      soundRef.current?.playUiConfirm();
-                      setCodexFocusKind(null);
-                      setModal('codex');
-                    }}
-                  >
-                    <span className="cmd-blade" aria-hidden="true" />
-                    <span className="cmd-body">
-                      <span className="cmd-left">
-                        <svg viewBox="0 0 20 20" className="cmd-icon" aria-hidden="true">
-                          <rect x="3" y="3" width="6" height="6" stroke="currentColor" strokeWidth="1.6" fill="none" />
-                          <rect x="11" y="3" width="6" height="6" stroke="currentColor" strokeWidth="1.6" fill="none" />
-                          <rect x="3" y="11" width="6" height="6" stroke="currentColor" strokeWidth="1.6" fill="none" />
-                          <rect x="11" y="11" width="6" height="6" fill="currentColor" opacity="0.9" />
-                        </svg>
-                        <span className="cmd-title">함정 도감</span>
-                      </span>
-                      <span className="cmd-meta display-num">{discoveredTrapCount} / 62</span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="aaa-cmd-item tone-gold"
-                    onClick={() => {
-                      soundRef.current?.playUiConfirm();
-                      setModal('leaderboard');
-                    }}
-                  >
-                    <span className="cmd-blade" aria-hidden="true" />
-                    <span className="cmd-body">
-                      <span className="cmd-left">
-                        <svg viewBox="0 0 20 20" className="cmd-icon" aria-hidden="true">
-                          <path
-                            d="M4 16V10H7.5V16H4ZM8.25 16V4.5H11.75V16H8.25ZM12.5 16V7.5H16V16H12.5Z"
-                            fill="currentColor"
-                          />
-                        </svg>
-                        <span className="cmd-title">순위 · 업적</span>
-                      </span>
-                      <span className="cmd-meta display-num">
-                        {profile.unlockedAchievements.length} / {ACHIEVEMENTS.length}
-                      </span>
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className="aaa-cmd-item tone-mint"
+                    className="util-icon-btn"
+                    aria-label="환경 설정"
                     onClick={() => {
                       soundRef.current?.playUiConfirm();
                       setModal('settings');
                     }}
                   >
-                    <span className="cmd-blade" aria-hidden="true" />
-                    <span className="cmd-body">
-                      <span className="cmd-left">
-                        <svg viewBox="0 0 20 20" className="cmd-icon" aria-hidden="true">
-                          <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.7" fill="none" />
-                          <path
-                            d="M10 2.5V4.8M10 15.2V17.5M2.5 10H4.8M15.2 10H17.5M4.7 4.7L6.3 6.3M13.7 13.7L15.3 15.3M15.3 4.7L13.7 6.3M6.3 13.7L4.7 15.3"
-                            stroke="currentColor"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                          />
-                        </svg>
-                        <span className="cmd-title">환경 설정</span>
-                      </span>
-                      <span className="cmd-meta">조작 · 사운드</span>
-                    </span>
+                    <svg viewBox="0 0 20 20" aria-hidden="true">
+                      <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.6" fill="none" />
+                      <path
+                        d="M10 2.5V4.8M10 15.2V17.5M2.5 10H4.8M15.2 10H17.5M4.7 4.7L6.3 6.3M13.7 13.7L15.3 15.3M15.3 4.7L13.7 6.3M6.3 13.7L4.7 15.3"
+                        stroke="currentColor"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                   </button>
                 </div>
-              </nav>
-
-              {/* 데스크톱: 현재 선택 기체 핵심 능력 1줄 브리핑 (박스 없는 미니멀 광학 라인) */}
-              {!isPortraitLayout && !isShortLandscape && (
-                <p className="title-passive-brief">
-                  <strong style={{ color: selectedChassisSpec.accentHex }}>
-                    {selectedChassisSpec.nameKo}
-                  </strong>
-                  <span>
-                    {profile.selectedMode === 'pure'
-                      ? '원작 동일 표준 판정(4.0px)으로 진행합니다.'
-                      : `${selectedChassisSpec.activeNameKo} — ${selectedChassisSpec.activeDescKo}`}
-                  </span>
-                </p>
               )}
             </div>
-          </div>
 
-          {/* ZONE 3: 데스크톱 최하단 풀-위드 AAA 슬림 전술 로드아웃 독 (모드 + 5기체 + 최고기록 + 시연 + 사운드) */}
-          {!isPortraitLayout && !isShortLandscape && (
-            <footer className="title-bottom-dock" data-ui-interactive="true" aria-label="전술 로드아웃 바">
-              {/* 모드 전환 미니멀 언더라인 탭 */}
-              <div className="dock-group dock-modes" role="tablist" aria-label="게임 모드">
-                {(
-                  [
-                    ['tactical', '택티컬'],
-                    ['pure', '퓨어 클래식'],
-                    ['daily', '오늘의 시드'],
-                  ] as const
-                ).map(([m, label]) => (
-                  <button
-                    key={m}
-                    type="button"
-                    role="tab"
-                    aria-selected={profile.selectedMode === m}
-                    className={`dock-mode-btn ${profile.selectedMode === m ? 'is-active' : ''}`}
-                    onClick={() => {
-                      soundRef.current?.playUiConfirm();
-                      const next = { ...profile, selectedMode: m };
-                      profileRef.current = next;
-                      attractNeedsResetRef.current = true;
-                      setProfile(next);
-                      saveProfile(next);
-                    }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-
-              <span className="dock-divider" aria-hidden="true" />
-
-              {/* 5종 기체 원클릭 미니 독 */}
-              <div className="dock-group dock-ships" role="radiogroup" aria-label="기체 선택">
-                {CHASSIS_LIST.map((ch) => {
-                  const active = ch.id === profile.selectedChassis;
-                  return (
+            <div className="title-command-dock">
+              {/* 1단계: 모드 세그먼트 스위처 (+ 세로/모바일 최고 기록) */}
+              <div className="modern-mode-row">
+                <div className="modern-mode-bar" role="tablist" aria-label="게임 모드">
+                  {(
+                    [
+                      ['tactical', '택티컬'],
+                      ['pure', '퓨어 클래식'],
+                      ['daily', '오늘의 시드'],
+                    ] as const
+                  ).map(([m, label]) => (
                     <button
-                      key={ch.id}
+                      key={m}
                       type="button"
-                      role="radio"
-                      aria-checked={active}
-                      className={`dock-ship-btn ${active ? 'is-active' : ''}`}
-                      style={{ '--ship-color': ch.accentHex } as React.CSSProperties}
+                      role="tab"
+                      aria-selected={profile.selectedMode === m}
+                      className={`modern-mode-pill ${profile.selectedMode === m ? 'is-active' : ''}`}
                       onClick={() => {
                         soundRef.current?.playUiConfirm();
-                        const next = { ...profile, selectedChassis: ch.id };
+                        const next = { ...profile, selectedMode: m };
                         profileRef.current = next;
                         attractNeedsResetRef.current = true;
                         setProfile(next);
                         saveProfile(next);
                       }}
                     >
-                      <img src={shipSpriteUrl(ch.id)} alt="" className="dock-ship-thumb" />
-                      <span className="dock-ship-name">{ch.nameKo}</span>
+                      {label}
                     </button>
-                  );
-                })}
-              </div>
-
-              <span className="dock-divider" aria-hidden="true" />
-
-              {/* 최고 기록 */}
-              <div className="dock-best">
-                <span className="dock-best-label">BEST</span>
-                <strong className="display-num">
-                  {titleModeBestMs > 0 ? formatTimeMs(titleModeBestMs) : '00:00.00'}
-                </strong>
-              </div>
-
-              {/* 우측 끝: 실시간 시연 배지 + 사운드 토글 */}
-              <div className="dock-right">
-                <div className="dock-live-pill" aria-hidden="true">
-                  <span className="live-dot" />
-                  <span>
-                    {selectedChassisSpec.nameKo}
-                    {hudFrame?.activeTrapNameKo ? ` · ${hudFrame.activeTrapNameKo}` : ''}
-                  </span>
+                  ))}
                 </div>
-                <button
-                  type="button"
-                  className={`rail-util-btn ${settings.muted ? 'is-muted' : ''}`}
-                  onClick={() => {
-                    soundRef.current?.playUiConfirm();
-                    updateSettings({ muted: !settings.muted });
-                  }}
-                >
-                  <svg viewBox="0 0 20 20" aria-hidden="true">
-                    <path d="M3 7.5H6.5L11 4V16L6.5 12.5H3V7.5Z" fill="currentColor" />
-                    {settings.muted ? (
-                      <path
-                        d="M14 7.5L18 12.5M18 7.5L14 12.5"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                      />
-                    ) : (
-                      <path
-                        d="M14 7.2C15.1 8 15.7 9 15.7 10C15.7 11 15.1 12 14 12.8"
-                        stroke="currentColor"
-                        strokeWidth="1.6"
-                        strokeLinecap="round"
-                        fill="none"
-                      />
-                    )}
-                  </svg>
-                  <span>{settings.muted ? '음소거' : '사운드'}</span>
-                </button>
+
+                {(isPortraitLayout || isShortLandscape) && (
+                  <div className="title-best-block">
+                    <span>최고 기록</span>
+                    <strong className="display-num">
+                      {titleModeBestMs > 0 ? formatTimeMs(titleModeBestMs) : '00:00.00'}
+                    </strong>
+                  </div>
+                )}
               </div>
-            </footer>
+
+              {/* 2단계: 직관적 기체 로드아웃 & 원클릭 5기체 스위처 */}
+              <div className="modern-ship-panel">
+                {!isPortraitLayout && !isShortLandscape && (
+                  <div className="ship-panel-head">
+                    <div
+                      className="ship-panel-avatar"
+                      style={{ '--ship-color': selectedChassisSpec.accentHex } as React.CSSProperties}
+                    >
+                      <img src={shipSpriteUrl(selectedChassisSpec.id)} alt="" />
+                    </div>
+                    <div className="ship-panel-info">
+                      <div className="ship-panel-title-row">
+                        <strong>{selectedChassisSpec.nameKo}</strong>
+                        <span
+                          className="ship-role-chip"
+                          style={{ color: selectedChassisSpec.accentHex }}
+                        >
+                          {profile.selectedMode === 'pure'
+                            ? '표준 판정'
+                            : QUICK_SHIP_BADGE_KO[selectedChassisSpec.id]}
+                        </span>
+                      </div>
+                      <p className="ship-panel-desc">
+                        {profile.selectedMode === 'pure'
+                          ? '원작 동일 표준 판정(4.0px)으로 순수 회피 실력을 겨룹니다.'
+                          : `${selectedChassisSpec.activeNameKo} — ${selectedChassisSpec.activeDescKo}`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="ship-detail-link"
+                      onClick={() => {
+                        soundRef.current?.playUiConfirm();
+                        setModal('hangar');
+                      }}
+                    >
+                      상세
+                    </button>
+                  </div>
+                )}
+
+                <div className="modern-ship-strip" role="radiogroup" aria-label="기체 선택">
+                  {CHASSIS_LIST.map((ch) => {
+                    const active = ch.id === profile.selectedChassis;
+                    return (
+                      <button
+                        key={ch.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`modern-ship-chip ${active ? 'is-active' : ''}`}
+                        style={{ '--ship-color': ch.accentHex } as React.CSSProperties}
+                        onClick={() => {
+                          soundRef.current?.playUiConfirm();
+                          const next = { ...profile, selectedChassis: ch.id };
+                          profileRef.current = next;
+                          attractNeedsResetRef.current = true;
+                          setProfile(next);
+                          saveProfile(next);
+                        }}
+                      >
+                        <img src={shipSpriteUrl(ch.id)} alt="" className="modern-ship-thumb" />
+                        <span>{ch.nameKo}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* 3단계: 압도적 하이콘트라스트 모던 프라이머리 CTA */}
+              <button
+                type="button"
+                className="modern-play-cta"
+                onClick={() => {
+                  soundRef.current?.playUiConfirm();
+                  drillTargetRef.current = null;
+                  prepareRun({ mode: profile.selectedMode, chassis: profile.selectedChassis });
+                }}
+              >
+                <span className="play-cta-copy">
+                  <strong>플레이 시작</strong>
+                  <small>
+                    {selectedChassisSpec.nameKo} ·{' '}
+                    {profile.selectedMode === 'pure'
+                      ? '퓨어 클래식'
+                      : profile.selectedMode === 'daily'
+                        ? '오늘의 시드'
+                        : '택티컬'}
+                  </small>
+                </span>
+                <span className="play-cta-cue">
+                  <kbd>ENTER</kbd>
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path
+                      d="M5 10H15M11 5.5L15.5 10L11 14.5"
+                      stroke="currentColor"
+                      strokeWidth="2.1"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="none"
+                    />
+                  </svg>
+                </span>
+              </button>
+
+              {/* 세로형/모바일 전용 하단 3대 메뉴 네비게이션 */}
+              {(isPortraitLayout || isShortLandscape) && (
+                <nav className="portrait-bottom-nav" aria-label="보조 메뉴">
+                  <button
+                    type="button"
+                    className="portrait-nav-btn"
+                    onClick={() => {
+                      soundRef.current?.playUiConfirm();
+                      setModal('hangar');
+                    }}
+                  >
+                    기체 격납고
+                  </button>
+                  <button
+                    type="button"
+                    className="portrait-nav-btn"
+                    onClick={() => {
+                      soundRef.current?.playUiConfirm();
+                      setCodexFocusKind(null);
+                      setModal('codex');
+                    }}
+                  >
+                    함정 도감
+                  </button>
+                  <button
+                    type="button"
+                    className="portrait-nav-btn"
+                    onClick={() => {
+                      soundRef.current?.playUiConfirm();
+                      setModal('leaderboard');
+                    }}
+                  >
+                    순위 · 업적
+                  </button>
+                </nav>
+              )}
+            </div>
+          </div>
+
+          {/* 우측 하단 조용한 1줄 실시간 시연 캡션 */}
+          {!isPortraitLayout && !isShortLandscape && (
+            <div className="title-live-caption" aria-hidden="true">
+              <span className="live-dot" />
+              <span>
+                실시간 시연 · {selectedChassisSpec.nameKo}
+                {hudFrame?.activeTrapNameKo ? ` · ${hudFrame.activeTrapNameKo}` : ''}
+              </span>
+            </div>
           )}
         </section>
       )}

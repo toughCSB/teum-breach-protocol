@@ -1373,13 +1373,13 @@ export class ArenaRenderer {
       }
     } else if (this.titleSplitOpen) {
       if (!isPortrait && this.viewW >= 880 && this.viewH >= 500) {
-        const leftMenuW = Math.max(430, Math.min(560, Math.round(this.viewW * 0.37)));
-        const rightAvailW = Math.max(180, this.viewW - leftMenuW - 44);
-        const topReserve = 28;
-        const bottomReserve = 82;
+        const leftMenuW = Math.max(440, Math.min(560, Math.round(this.viewW * 0.39)));
+        const rightAvailW = Math.max(180, this.viewW - leftMenuW - 56);
+        const topReserve = 76;
+        const bottomReserve = 42;
         const availH = Math.max(160, this.viewH - topReserve - bottomReserve);
         this.worldScale = Math.min(rightAvailW / framedW, availH / framedH);
-        screenCenterX = leftMenuW + 20 + rightAvailW / 2;
+        screenCenterX = leftMenuW + 24 + rightAvailW / 2;
         screenCenterY = topReserve + availH / 2;
       } else if (isPortrait) {
         const topReserve = Math.min(132, Math.max(82, this.viewH * 0.105));
@@ -1432,6 +1432,7 @@ export class ArenaRenderer {
     this.camera.lookAt(chamberCenterX, -chamberCenterY, 0);
     this.camera.updateProjectionMatrix();
     this.camera.updateMatrixWorld();
+    this.backdrop3D.setViewportAspect(this.viewW / Math.max(1, this.viewH));
 
     this.onCameraChange?.(this.getArenaScreenRect());
   }

@@ -42,9 +42,9 @@
   --special-violet: #ac73ff;
   --best-gold: #ffd66b;
 
-  --font-game: 'GmarketSans', 'Chakra Petch', 'Pretendard Variable', sans-serif;
-  --font-display: 'Orbitron', 'Chakra Petch', 'GmarketSans', sans-serif;
-  --font-sans: 'Pretendard Variable', 'Pretendard', 'Malgun Gothic', 'Apple SD Gothic Neo', system-ui, sans-serif;
+  --font-game: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-display: 'Orbitron', 'Chakra Petch', 'Pretendard Variable', sans-serif;
+  --font-sans: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
 }
 
@@ -290,66 +290,143 @@ kbd {
   font-size: 0.74rem;
 }
 
-/* ======================== NANO BANANA 3 AAA 「틈」 TITLE LOGO ======================== */
+/* ======================== 2026 MODERN KINETIC SVG 「틈」 LOGO ======================== */
 
-.teum-logo-lockup {
+.teum-brand-lockup {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
   width: 100%;
 }
 
-.teum-logo-heading {
+.teum-brand-heading {
   margin: 0;
-  line-height: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
 }
 
-.teum-logo-art {
-  display: block;
-  width: min(100%, 440px);
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 8px 34px rgba(56, 189, 248, 0.34));
+.teum-glyph-stage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 96px;
+  height: 102px;
 }
 
-.teum-logo-lockup.is-hero .teum-logo-art {
-  width: min(100%, 492px);
+.teum-brand-lockup.is-hero .teum-glyph-stage {
+  width: 112px;
+  height: 118px;
 }
 
-@keyframes teum-logo-enter {
+.teum-glyph-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 12px 32px rgba(2, 6, 16, 0.72));
+}
+
+.teum-wordmark-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.teum-sub-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.92rem + 0.52vw, 1.34rem);
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  line-height: 1.15;
+  color: #f8fbff;
+  text-shadow: 0 2px 18px rgba(4, 10, 22, 0.65);
+}
+
+.teum-tagline {
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: rgba(203, 219, 238, 0.78);
+  word-break: keep-all;
+  line-height: 1.45;
+}
+
+/* 단일 오케스트레이션 오프닝 모션: ㅌ과 ㅁ이 맞물려 있다가 스윽 벌어지며 빛의 '틈' 개방! */
+@keyframes teum-breach-top {
+  0% {
+    transform: translateY(7px);
+    opacity: 0;
+  }
+  40% {
+    transform: translateY(4px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes teum-breach-bottom {
+  0% {
+    transform: translateY(-7px);
+    opacity: 0;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes teum-slit-reveal {
   0% {
     opacity: 0;
-    transform: translateX(-10px) scale(0.98);
+    transform: scaleX(0.15);
+  }
+  45% {
+    opacity: 0.2;
+    transform: scaleX(0.35);
   }
   100% {
     opacity: 1;
-    transform: translateX(0) scale(1);
+    transform: scaleX(1);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .teum-logo-art {
-    animation: teum-logo-enter 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .teum-glyph-top {
+    animation: teum-breach-top 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .teum-glyph-bottom {
+    animation: teum-breach-bottom 0.85s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .teum-glyph-slit {
+    transform-origin: 64px 68px;
+    animation: teum-slit-reveal 0.95s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
-.teum-tagline {
-  margin: 0;
-  padding-left: 0.2rem;
-  font-family: var(--font-sans);
-  font-size: 0.82rem;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: rgba(198, 222, 246, 0.82);
-  word-break: keep-all;
-  line-height: 1.4;
+.teum-brand-lockup.is-compact .teum-brand-heading {
+  gap: 0.65rem;
 }
 
-.teum-logo-lockup.is-compact .teum-logo-art {
-  width: 185px;
+.teum-brand-lockup.is-compact .teum-glyph-stage {
+  width: 44px;
+  height: 46px;
 }
 
-.teum-logo-lockup.is-compact .teum-tagline {
+.teum-brand-lockup.is-compact .teum-sub-title {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+
+.teum-brand-lockup.is-compact .teum-tagline {
   display: none;
 }
 
@@ -670,7 +747,7 @@ kbd {
   color: var(--text-main);
 }
 
-/* ======================== AAA CINEMATIC 3-ZONE CARDLESS TITLE SCREEN ======================== */
+/* ======================== 2026 MODERN AAA TITLE & GLOBAL TOP NAV ======================== */
 
 .title-overlay {
   position: absolute;
@@ -680,500 +757,554 @@ kbd {
   background:
     linear-gradient(
       90deg,
-      rgba(2, 5, 13, 0.84) 0%,
-      rgba(3, 7, 17, 0.62) 28%,
-      rgba(3, 7, 17, 0.16) 44%,
-      rgba(3, 7, 17, 0) 56%
+      rgba(5, 8, 15, 0.88) 0%,
+      rgba(5, 8, 15, 0.72) 30%,
+      rgba(5, 8, 15, 0.24) 48%,
+      rgba(5, 8, 15, 0) 60%
     ),
     linear-gradient(
-      0deg,
-      rgba(2, 5, 13, 0.72) 0%,
-      rgba(2, 5, 13, 0) 14%
+      180deg,
+      rgba(5, 8, 15, 0.68) 0%,
+      rgba(5, 8, 15, 0) 14%
     );
 }
 
-.title-hero-column {
+/* 상단 초슬림 글로벌 내비게이션 바 (높이 60px) */
+.title-topbar {
   pointer-events: auto;
   position: absolute;
-  left: clamp(36px, 5vw, 88px);
-  top: 24px;
-  bottom: 76px;
-  width: min(468px, 36dvw);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(1.7rem, 3.8vh, 3rem);
-  padding: 0;
-}
-
-.title-brand-block {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-  padding-bottom: 1.05rem;
-}
-
-.title-brand-block::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 12%;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(48, 245, 207, 0.68) 0%,
-    rgba(56, 189, 248, 0.26) 55%,
-    transparent 100%
-  );
-}
-
-.title-command-dock {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin: 0;
-}
-
-/* 카드 없는 AAA 순수 광학 타이포그래피 5행 커맨드 메뉴 (Armored Core VI / Returnal 스타일) */
-.title-aaa-nav {
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-
-.aaa-cmd-sublist {
-  display: flex;
-  flex-direction: column;
-  gap: 0.14rem;
-  margin-top: 0.55rem;
-}
-
-.aaa-cmd-item {
-  --cmd-accent: #38bdf8;
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  padding: 0.72rem 1.05rem 0.72rem 1.35rem;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  color: rgba(230, 242, 255, 0.84);
-  text-align: left;
-  cursor: pointer;
-  overflow: hidden;
-  transition: color 0.16s ease, background 0.18s ease;
-}
-
-.aaa-cmd-item.tone-cyan {
-  --cmd-accent: #38bdf8;
-}
-
-.aaa-cmd-item.tone-crimson {
-  --cmd-accent: #ff3655;
-}
-
-.aaa-cmd-item.tone-gold {
-  --cmd-accent: #ffd66b;
-}
-
-.aaa-cmd-item.tone-mint {
-  --cmd-accent: #30f5cf;
-}
-
-/* 좌→우 수평 광학 라이트 워시 (박스 없이 오직 빛의 띠로만 포커스 전달!) */
-.aaa-cmd-item::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--cmd-accent) 22%, transparent) 0%,
-    color-mix(in srgb, var(--cmd-accent) 7%, transparent) 55%,
-    transparent 100%
-  );
-  opacity: 0;
-  transform: translateX(-18px);
-  transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.cmd-blade {
-  position: absolute;
-  left: 0;
-  top: 18%;
-  bottom: 18%;
-  width: 3px;
-  background: var(--cmd-accent);
-  opacity: 0.22;
-  transform: scaleY(0.35);
-  box-shadow: 0 0 12px color-mix(in srgb, var(--cmd-accent) 75%, transparent);
-  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), top 0.18s ease, bottom 0.18s ease;
-}
-
-.cmd-body {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  gap: 1rem;
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.cmd-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.85rem;
-  min-width: 0;
-}
-
-.cmd-icon {
-  width: 19px;
-  height: 19px;
-  flex-shrink: 0;
-  color: color-mix(in srgb, var(--cmd-accent) 75%, #cbe4ff);
-  opacity: 0.78;
-  transition: color 0.16s ease, opacity 0.16s ease, transform 0.16s ease;
-}
-
-.cmd-title {
-  font-family: var(--font-game);
-  font-size: 1.24rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  line-height: 1.15;
-}
-
-.cmd-meta {
-  font-size: 0.76rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: rgba(170, 198, 228, 0.62);
-  white-space: nowrap;
-  transition: color 0.16s ease;
-}
-
-.aaa-cmd-item:hover,
-.aaa-cmd-item:focus-visible {
-  color: #ffffff;
-  outline: none;
-}
-
-.aaa-cmd-item:hover::before,
-.aaa-cmd-item:focus-visible::before {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.aaa-cmd-item:hover .cmd-blade,
-.aaa-cmd-item:focus-visible .cmd-blade {
-  top: 8%;
-  bottom: 8%;
-  opacity: 1;
-  transform: scaleY(1);
-}
-
-.aaa-cmd-item:hover .cmd-body,
-.aaa-cmd-item:focus-visible .cmd-body {
-  transform: translateX(10px);
-}
-
-.aaa-cmd-item:hover .cmd-icon,
-.aaa-cmd-item:focus-visible .cmd-icon {
-  color: var(--cmd-accent);
-  opacity: 1;
-  transform: scale(1.1);
-  filter: drop-shadow(0 0 8px color-mix(in srgb, var(--cmd-accent) 75%, transparent));
-}
-
-.aaa-cmd-item:hover .cmd-meta,
-.aaa-cmd-item:focus-visible .cmd-meta {
-  color: color-mix(in srgb, var(--cmd-accent) 82%, #ffffff);
-}
-
-/* 1순위 히어로 커맨드 「출격 개시」 — 상시 광학 블레이드 + 압도적 시선 집중 */
-.aaa-cmd-item.is-primary {
-  --cmd-accent: #30f5cf;
-  padding: 1.02rem 1.15rem 1.02rem 1.5rem;
-  color: #ffffff;
-  background: linear-gradient(
-    90deg,
-    rgba(48, 245, 207, 0.19) 0%,
-    rgba(14, 165, 233, 0.11) 52%,
-    transparent 96%
-  );
-}
-
-.aaa-cmd-item.is-primary::before {
-  background: linear-gradient(
-    90deg,
-    rgba(48, 245, 207, 0.34) 0%,
-    rgba(56, 189, 248, 0.18) 58%,
-    transparent 100%
-  );
-  opacity: 0.35;
-  transform: none;
-}
-
-.aaa-cmd-item.is-primary .cmd-blade {
-  top: 6%;
-  bottom: 6%;
-  width: 4px;
-  opacity: 1;
-  transform: scaleY(1);
-  background: linear-gradient(180deg, #ffffff 0%, #30f5cf 55%, #38bdf8 100%);
-  box-shadow: 0 0 18px rgba(48, 245, 207, 0.9);
-}
-
-.cmd-label-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.24rem;
-}
-
-.aaa-cmd-item.is-primary .cmd-title {
-  font-size: 1.92rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  line-height: 1.04;
-  color: #ffffff;
-  text-shadow: 0 0 26px rgba(48, 245, 207, 0.48), 0 2px 14px rgba(2, 6, 18, 0.72);
-}
-
-.cmd-sub {
-  font-family: var(--font-sans);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: rgba(196, 238, 255, 0.86);
-  letter-spacing: 0.01em;
-}
-
-.cmd-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.aaa-cmd-item.is-primary kbd {
-  padding: 0.2rem 0.5rem;
-  font-family: var(--font-display);
-  font-size: 0.66rem;
-  letter-spacing: 0.08em;
-  background: rgba(6, 16, 34, 0.58);
-  border: 1px solid rgba(48, 245, 207, 0.55);
-  color: #d6fff7;
-}
-
-.cmd-chevron {
-  width: 20px;
-  height: 16px;
-  color: var(--safe-zone);
-  filter: drop-shadow(0 0 10px rgba(48, 245, 207, 0.85));
-  transition: transform 0.16s ease;
-}
-
-.aaa-cmd-item.is-primary:hover .cmd-chevron {
-  transform: translateX(4px);
-}
-
-/* 데스크톱 1줄 기체 브리핑 (박스 없는 미니멀 광학 라인) */
-.title-passive-brief {
-  margin: 0.35rem 0 0;
-  padding: 0.2rem 0 0.2rem 0.9rem;
-  border-left: 2px solid rgba(56, 189, 248, 0.45);
-  display: flex;
-  align-items: baseline;
-  gap: 0.55rem;
-  font-size: 0.76rem;
-  color: rgba(188, 214, 242, 0.78);
-  line-height: 1.48;
-  word-break: keep-all;
-}
-
-.title-passive-brief strong {
-  font-family: var(--font-game);
-  font-weight: 700;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-/* ZONE 3: 데스크톱 최하단 풀-위드 AAA 슬림 전술 로드아웃 독 */
-.title-bottom-dock {
-  pointer-events: auto;
-  position: absolute;
+  top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
   height: 60px;
-  padding: 0 clamp(24px, 3.6vw, 56px);
+  padding: 0 clamp(28px, 4vw, 64px);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  background: linear-gradient(
-    180deg,
-    rgba(5, 10, 22, 0.78) 0%,
-    rgba(3, 7, 16, 0.92) 100%
-  );
-  backdrop-filter: blur(18px) saturate(140%);
-  border-top: 1px solid rgba(148, 198, 255, 0.18);
-  box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.55);
+  gap: 1.5rem;
+  background: rgba(6, 10, 18, 0.56);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-.dock-group {
+.topbar-left {
   display: inline-flex;
   align-items: center;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.dock-divider {
-  width: 1px;
-  height: 24px;
-  background: rgba(148, 198, 255, 0.18);
+  gap: 0.62rem;
   flex-shrink: 0;
 }
 
-/* 모드 미니멀 언더라인 탭 */
-.dock-mode-btn {
+.topbar-mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(12, 19, 32, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.topbar-mark-slit {
+  width: 14px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #38bdf8, #ffffff, #30f5cf);
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.9);
+}
+
+.topbar-brand {
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f8fbff;
+}
+
+.topbar-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 100%;
+}
+
+.topbar-nav-item {
   position: relative;
-  height: 60px;
-  padding: 0 0.72rem;
+  height: 100%;
+  padding: 0 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   border: none;
   background: transparent;
-  color: rgba(176, 202, 232, 0.68);
-  font-family: var(--font-game);
-  font-size: 0.79rem;
-  font-weight: 700;
+  color: rgba(203, 217, 236, 0.72);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.15s ease;
 }
 
-.dock-mode-btn::after {
+.topbar-nav-item::after {
   content: '';
   position: absolute;
-  left: 14%;
-  right: 14%;
+  left: 1rem;
+  right: 1rem;
   bottom: 0;
   height: 2px;
-  background: var(--safe-zone);
-  box-shadow: 0 0 12px var(--safe-zone);
+  background: #f8fbff;
   transform: scaleX(0);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.dock-mode-btn:hover {
+.topbar-nav-item:hover {
   color: #ffffff;
 }
 
-.dock-mode-btn.is-active {
+.topbar-nav-item.is-active {
   color: #ffffff;
+  font-weight: 700;
 }
 
-.dock-mode-btn.is-active::after {
+.topbar-nav-item.is-active::after {
   transform: scaleX(1);
+  background: linear-gradient(90deg, #38bdf8, #30f5cf);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.65);
 }
 
-/* 5기체 원클릭 미니 독 */
-.dock-ships {
-  gap: 0.25rem;
+.topbar-count {
+  padding: 0.12rem 0.42rem;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(203, 217, 236, 0.85);
 }
 
-.dock-ship-btn {
-  position: relative;
-  height: 44px;
-  padding: 0 0.68rem 0 0.52rem;
+.topbar-right {
   display: inline-flex;
   align-items: center;
-  gap: 0.42rem;
-  border: none;
-  border-bottom: 2px solid transparent;
-  background: transparent;
-  color: rgba(188, 212, 238, 0.72);
-  font-family: var(--font-game);
-  font-size: 0.76rem;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.14s ease, background 0.15s ease, border-color 0.15s ease;
-}
-
-.dock-ship-btn:hover {
-  color: #ffffff;
-  background: rgba(56, 189, 248, 0.08);
-}
-
-.dock-ship-btn.is-active {
-  color: #ffffff;
-  border-bottom-color: var(--ship-color, var(--player-energy));
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    color-mix(in srgb, var(--ship-color, #38bdf8) 18%, transparent) 100%
-  );
-}
-
-.dock-ship-thumb {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-  transform: rotate(-90deg);
-  transition: transform 0.16s ease, filter 0.16s ease;
-}
-
-.dock-ship-btn.is-active .dock-ship-thumb {
-  transform: rotate(-90deg) scale(1.12);
-  filter: drop-shadow(0 0 8px var(--ship-color, #38bdf8));
-}
-
-.dock-ship-name {
-  white-space: nowrap;
-}
-
-/* 최고 기록 */
-.dock-best {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.45rem;
-  white-space: nowrap;
-}
-
-.dock-best-label {
-  font-family: var(--font-display);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--text-muted);
-}
-
-.dock-best strong {
-  font-size: 1.02rem;
-  font-weight: 800;
-  color: var(--best-gold);
-  text-shadow: 0 0 14px rgba(255, 214, 107, 0.36);
-}
-
-.dock-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-left: auto;
+  gap: 0.6rem;
   flex-shrink: 0;
 }
 
-.dock-live-pill {
+.topbar-best {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.48rem;
+  padding-right: 0.65rem;
+  margin-right: 0.15rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.12);
+  white-space: nowrap;
+}
+
+.topbar-best-label {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(168, 188, 212, 0.75);
+}
+
+.topbar-best strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--best-gold);
+}
+
+.topbar-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #dbe8f8;
   display: inline-flex;
   align-items: center;
-  gap: 0.44rem;
-  font-size: 0.72rem;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.topbar-icon-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.topbar-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.topbar-icon-btn.is-muted {
+  color: var(--danger-red);
+}
+
+.topbar-settings-btn {
+  height: 34px;
+  padding: 0 0.78rem;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  color: #e6f0fb;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: rgba(196, 222, 248, 0.8);
   white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.topbar-settings-btn svg {
+  width: 15px;
+  height: 15px;
+  color: rgba(203, 219, 238, 0.85);
+}
+
+.topbar-settings-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+/* 좌측 히어로 플레이 커맨드 존 (로고 -> 모드 -> 기체 -> 플레이 시작) */
+.title-hero-column {
+  pointer-events: auto;
+  position: absolute;
+  left: clamp(32px, 4.8vw, 84px);
+  top: 76px;
+  bottom: 36px;
+  width: min(464px, 37dvw);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(1.5rem, 3.4vh, 2.5rem);
+}
+
+.title-brand-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.title-command-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+/* 1단계: 모던 단일 트랙 모드 세그먼트 스위처 */
+.modern-mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+.modern-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  padding: 4px;
+  border-radius: 10px;
+  background: rgba(12, 19, 32, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(12px);
+}
+
+.modern-mode-pill {
+  padding: 0.54rem 0.6rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(186, 203, 224, 0.74);
+  font-size: 0.83rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.modern-mode-pill:hover {
+  color: #ffffff;
+}
+
+.modern-mode-pill.is-active {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+/* 2단계: 직관적 기체 로드아웃 & 원클릭 5기체 스위처 */
+.modern-ship-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1.05rem 0.92rem;
+  border-radius: 14px;
+  background: rgba(10, 16, 28, 0.78);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.36);
+}
+
+.ship-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.ship-panel-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+    circle at 50% 45%,
+    color-mix(in srgb, var(--ship-color, #38bdf8) 26%, rgba(12, 20, 36, 0.95)) 0%,
+    rgba(7, 11, 21, 0.95) 82%
+  );
+  border: 1px solid color-mix(in srgb, var(--ship-color, #38bdf8) 38%, rgba(255, 255, 255, 0.1));
+}
+
+.ship-panel-avatar img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  transform: rotate(-90deg);
+}
+
+.ship-panel-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.ship-panel-title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ship-panel-title-row strong {
+  font-size: 1.02rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f8fbff;
+}
+
+.ship-role-chip {
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.ship-panel-desc {
+  margin: 0;
+  font-size: 0.77rem;
+  color: rgba(186, 204, 224, 0.78);
+  line-height: 1.42;
+  word-break: keep-all;
+}
+
+.ship-detail-link {
+  padding: 0.36rem 0.68rem;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(214, 228, 245, 0.85);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.ship-detail-link:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.modern-ship-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.36rem;
+  padding-top: 0.72rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.modern-ship-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.26rem;
+  padding: 0.52rem 0.2rem 0.44rem;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(184, 202, 222, 0.76);
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+.modern-ship-chip:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.modern-ship-chip.is-active {
+  background: color-mix(in srgb, var(--ship-color, #38bdf8) 16%, rgba(14, 22, 38, 0.92));
+  border-color: color-mix(in srgb, var(--ship-color, #38bdf8) 62%, rgba(255, 255, 255, 0.2));
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.modern-ship-thumb {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  transform: rotate(-90deg);
+  transition: transform 0.15s ease;
+}
+
+.modern-ship-chip.is-active .modern-ship-thumb {
+  transform: rotate(-90deg) scale(1.1);
+}
+
+/* 3단계: 2026 하이콘트라스트 순백 모던 프라이머리 CTA (Marathon / PS5 / Linear 스타일) */
+.modern-play-cta {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 1.05rem 1.35rem 1.05rem 1.45rem;
+  border: none;
+  border-radius: 12px;
+  background: #f4f7fb;
+  color: #05080f;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  cursor: pointer;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.85) inset;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease, box-shadow 0.18s ease;
+}
+
+.modern-play-cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(56, 189, 248, 0.24) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.modern-play-cta:hover::before {
+  transform: translateX(100%);
+}
+
+.modern-play-cta:hover {
+  background: #ffffff;
+  transform: translateY(-2px);
+  box-shadow:
+    0 22px 48px rgba(56, 189, 248, 0.26),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.modern-play-cta:active {
+  transform: translateY(0);
+}
+
+.play-cta-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.16rem;
+}
+
+.play-cta-copy strong {
+  font-size: 1.3rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: #05080f;
+}
+
+.play-cta-copy small {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(15, 23, 42, 0.68);
+}
+
+.play-cta-cue {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: #05080f;
+}
+
+.play-cta-cue kbd {
+  padding: 0.22rem 0.5rem;
+  border-radius: 6px;
+  border: 1px solid rgba(5, 8, 15, 0.16);
+  background: rgba(5, 8, 15, 0.07);
+  color: rgba(5, 8, 15, 0.78);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.play-cta-cue svg {
+  width: 20px;
+  height: 20px;
+  transition: transform 0.16s ease;
+}
+
+.modern-play-cta:hover .play-cta-cue svg {
+  transform: translateX(4px);
+}
+
+/* 우측 하단 조용한 1줄 실시간 시연 캡션 */
+.title-live-caption {
+  position: absolute;
+  right: clamp(24px, 3.6vw, 52px);
+  bottom: 22px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  padding: 0.36rem 0.74rem;
+  border-radius: 99px;
+  background: rgba(6, 10, 18, 0.68);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: rgba(203, 219, 238, 0.85);
 }
 
 .live-dot {
@@ -1181,165 +1312,35 @@ kbd {
   height: 7px;
   border-radius: 50%;
   background: var(--safe-zone);
-  box-shadow: 0 0 10px var(--safe-zone);
+  box-shadow: 0 0 8px var(--safe-zone);
 }
 
-.rail-util-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.36rem;
-  padding: 0.32rem 0.56rem;
-  border: 1px solid rgba(148, 198, 255, 0.18);
-  border-radius: 2px;
-  background: rgba(8, 16, 34, 0.65);
-  color: var(--text-sub);
-  font-size: 0.73rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
-}
-
-.rail-util-btn svg {
-  width: 15px;
-  height: 15px;
-  color: var(--player-energy);
-}
-
-.rail-util-btn.is-muted svg {
-  color: var(--danger-red);
-}
-
-.rail-util-btn:hover {
-  color: #ffffff;
-  background: rgba(56, 189, 248, 0.14);
-  border-color: var(--hairline-strong);
-}
-
-/* 세로형/모바일 전용 컨트롤 스타일 (데스크톱에서는 미노출) */
-.title-mode-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem;
-  flex-wrap: wrap;
-}
-
-.mode-selector-strip {
-  display: inline-flex;
-  gap: 0.32rem;
-}
-
-.mode-tab {
-  position: relative;
-  padding: 0.38rem 0.74rem;
-  border: 1px solid rgba(148, 198, 255, 0.2);
-  border-radius: 2px;
-  background: rgba(8, 15, 32, 0.64);
-  color: var(--text-muted);
-  font-family: var(--font-game);
-  font-size: 0.75rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
-}
-
-.mode-tab.is-active {
-  border-color: var(--safe-zone);
-  color: #ffffff;
-  background: linear-gradient(100deg, rgba(14, 165, 233, 0.34) 0%, rgba(48, 245, 207, 0.22) 100%);
-  box-shadow: inset 0 -2px 0 var(--safe-zone);
-}
-
+/* 세로형/모바일 보조 컨트롤 */
 .title-best-block {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   line-height: 1.05;
+  flex-shrink: 0;
 }
 
 .title-best-block span {
-  font-family: var(--font-game);
-  font-size: 0.62rem;
+  font-size: 0.64rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
 .title-best-block strong {
-  font-size: 1.04rem;
+  font-size: 1rem;
   font-weight: 800;
   color: var(--best-gold);
-}
-
-.title-ship-section {
-  display: flex;
-  flex-direction: column;
-  gap: 0.42rem;
-}
-
-.quick-ship-strip {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.34rem;
-}
-
-.quick-ship-pill {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.2rem;
-  padding: 0.48rem 0.2rem 0.42rem;
-  border-radius: 2px;
-  border: 1px solid rgba(148, 198, 255, 0.18);
-  background: linear-gradient(180deg, rgba(11, 20, 40, 0.72) 0%, rgba(5, 10, 22, 0.82) 100%);
-  cursor: pointer;
-  min-width: 0;
-  transition: border-color 0.14s ease, background 0.14s ease;
-}
-
-.quick-ship-pill.is-active {
-  border-color: var(--ship-color, var(--player-energy));
-  background: radial-gradient(
-    circle at 50% 24%,
-    color-mix(in srgb, var(--ship-color, #38bdf8) 30%, rgba(12, 22, 44, 0.94)) 0%,
-    rgba(6, 12, 26, 0.94) 80%
-  );
-  box-shadow: 0 0 14px color-mix(in srgb, var(--ship-color, #38bdf8) 28%, transparent);
-}
-
-.quick-ship-thumb {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  transform: rotate(-90deg);
-}
-
-.quick-ship-pill strong {
-  font-family: var(--font-game);
-  font-size: 0.72rem;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-.quick-ship-pill small {
-  font-size: 0.59rem;
-  color: var(--text-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.quick-ship-pill.is-active small {
-  color: var(--ship-color, var(--player-energy));
-  font-weight: 600;
 }
 
 .portrait-top-utils {
   display: flex;
   align-items: center;
   gap: 0.4rem;
+  flex-shrink: 0;
 }
 
 .util-icon-btn {
@@ -1348,11 +1349,11 @@ kbd {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 2px;
-  border: 1px solid var(--hairline-strong);
-  background: rgba(6, 11, 23, 0.76);
-  backdrop-filter: blur(10px);
-  color: var(--player-energy);
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(8, 13, 24, 0.72);
+  backdrop-filter: blur(12px);
+  color: #e6f0fb;
   cursor: pointer;
 }
 
@@ -1361,19 +1362,41 @@ kbd {
 }
 
 .util-icon-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 }
 
-@media (max-width: 1220px) {
-  .dock-live-pill {
-    display: none;
-  }
+.portrait-bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+}
 
-  .dock-ship-btn {
-    padding: 0 0.46rem 0 0.36rem;
-    gap: 0.3rem;
-    font-size: 0.72rem;
+.portrait-nav-btn {
+  padding: 0.56rem 0.4rem;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(214, 228, 245, 0.88);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.portrait-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+@media (max-width: 1120px) {
+  .topbar-nav-item {
+    padding: 0 0.72rem;
+    font-size: 0.84rem;
+  }
+  .topbar-best {
+    display: none;
   }
 }
 
@@ -3262,15 +3285,15 @@ kbd {
 
 .photo-banner {
   position: fixed;
-  bottom: 4.5rem;
-  right: 0.95rem;
+  bottom: 1.1rem;
+  right: 1.1rem;
   z-index: 40;
   max-width: min(460px, 94dvw);
   display: flex;
   align-items: center;
   gap: 0.75rem;
   padding: 0.65rem 0.95rem;
-  border-radius: 2px;
+  border-radius: 10px;
   background: var(--surface-deep);
   backdrop-filter: blur(14px);
   border: 1px solid var(--hairline-strong);
@@ -3281,24 +3304,24 @@ kbd {
 
 /* ======================== RESPONSIVE BREAKPOINTS (6개 타깃 해상도) ======================== */
 
-/* 세로형(1050x2076) & 모바일(390x844): 상단 투명 우주 워드마크 + 중앙 3D 챔버 + 하단 플로팅 AAA 커맨드 독 */
+/* 세로형(1050x2076) & 모바일(390x844): 상단 키네틱 「틈」 로고 + 중앙 3D 챔버 + 하단 모던 커맨드 독 */
 .breach-viewport.is-portrait .title-overlay {
   background: linear-gradient(
     180deg,
-    rgba(3, 6, 15, 0.76) 0%,
-    rgba(3, 6, 15, 0) 16%,
-    rgba(3, 6, 15, 0) 68%,
-    rgba(3, 6, 15, 0.88) 100%
+    rgba(5, 8, 15, 0.78) 0%,
+    rgba(5, 8, 15, 0) 18%,
+    rgba(5, 8, 15, 0) 64%,
+    rgba(5, 8, 15, 0.92) 100%
   );
 }
 
 .breach-viewport.is-portrait .title-hero-column {
   position: static;
-  transform: none;
   width: 100%;
   height: 100%;
+  top: auto;
   bottom: auto;
-  padding: 0.95rem 1rem 1rem;
+  padding: 1rem 1rem 1rem;
   justify-content: space-between;
   gap: 0.5rem;
   pointer-events: none;
@@ -3306,91 +3329,63 @@ kbd {
 
 .breach-viewport.is-portrait .title-brand-block {
   pointer-events: auto;
-  padding-bottom: 0;
   width: 100%;
-  max-width: 680px;
+  max-width: 660px;
   margin: 0 auto;
 }
 
-.breach-viewport.is-portrait .title-brand-block::after {
-  display: none;
+.breach-viewport.is-portrait .teum-glyph-stage {
+  width: 64px;
+  height: 68px;
+}
+
+.breach-viewport.is-portrait .teum-brand-heading {
+  gap: 0.9rem;
+}
+
+.breach-viewport.is-portrait .teum-sub-title {
+  font-size: 0.94rem;
+  letter-spacing: 0.18em;
 }
 
 .breach-viewport.is-portrait .title-command-dock {
   pointer-events: auto;
   width: 100%;
-  max-width: 680px;
+  max-width: 660px;
   margin: auto auto 0;
-  gap: 0.56rem;
-  padding: 0.72rem 0.82rem 0.68rem;
-  border-radius: 2px;
-  background: rgba(6, 11, 23, 0.88);
-  backdrop-filter: blur(18px) saturate(140%);
-  border: 1px solid var(--hairline-strong);
-  border-top: 2px solid rgba(56, 189, 248, 0.68);
-  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.65);
+  gap: 0.62rem;
+  padding: 0.82rem 0.9rem 0.78rem;
+  border-radius: 16px;
+  background: rgba(8, 13, 24, 0.88);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.62);
 }
 
-.breach-viewport.is-portrait .title-aaa-nav {
-  gap: 0.5rem;
+.breach-viewport.is-portrait .modern-mode-bar {
+  width: auto;
+  flex: 1;
 }
 
-.breach-viewport.is-portrait .aaa-cmd-item.is-primary {
-  padding: 0.76rem 0.96rem 0.76rem 1.18rem;
-  border: 1px solid rgba(48, 245, 207, 0.55);
-  background: linear-gradient(100deg, rgba(14, 165, 233, 0.88) 0%, rgba(16, 132, 168, 0.9) 100%);
+.breach-viewport.is-portrait .modern-ship-panel {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
 }
 
-.breach-viewport.is-portrait .aaa-cmd-item.is-primary .cmd-title {
-  font-size: 1.32rem;
+.breach-viewport.is-portrait .modern-ship-strip {
+  padding-top: 0;
+  border-top: none;
 }
 
-.breach-viewport.is-portrait .aaa-cmd-item.is-primary:hover .cmd-body {
-  transform: none;
+.breach-viewport.is-portrait .modern-play-cta {
+  padding: 0.85rem 1.1rem;
 }
 
-/* 세로/모바일 하단 균등 4분할 아이콘+라벨 네비게이션 독 */
-.breach-viewport.is-portrait .aaa-cmd-sublist {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.34rem;
-  margin-top: 0;
-  padding-top: 0.45rem;
-  border-top: 1px solid var(--hairline);
-}
-
-.breach-viewport.is-portrait .aaa-cmd-sublist .aaa-cmd-item {
-  padding: 0.46rem 0.2rem;
-  border: 1px solid var(--hairline);
-  border-top: 2px solid var(--cmd-accent);
-  background: rgba(10, 18, 36, 0.78);
-}
-
-.breach-viewport.is-portrait .aaa-cmd-sublist .cmd-blade {
-  display: none;
-}
-
-.breach-viewport.is-portrait .aaa-cmd-sublist .cmd-body {
-  justify-content: center;
-}
-
-.breach-viewport.is-portrait .aaa-cmd-sublist .aaa-cmd-item:hover .cmd-body {
-  transform: none;
-}
-
-.breach-viewport.is-portrait .aaa-cmd-sublist .cmd-left {
-  flex-direction: column;
-  gap: 0.24rem;
-}
-
-.breach-viewport.is-portrait .aaa-cmd-sublist .cmd-title {
-  font-size: 0.72rem;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
-.breach-viewport.is-portrait .aaa-cmd-sublist .cmd-meta {
-  display: none;
+.breach-viewport.is-portrait .play-cta-copy strong {
+  font-size: 1.15rem;
 }
 
 .breach-viewport.is-portrait .arena-top-bar {
@@ -3422,42 +3417,43 @@ kbd {
   right: 8px;
   top: 8px;
   bottom: 8px;
-  width: 212px;
+  width: 220px;
   gap: 0.45rem;
-  background: rgba(6, 11, 23, 0.92);
-  padding: 0.5rem;
-  border: 1px solid var(--hairline-strong);
+  background: rgba(8, 13, 24, 0.92);
+  padding: 0.55rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  justify-content: flex-start;
   overflow-y: auto;
-}
-
-.breach-viewport.is-short-landscape .title-brand-block {
-  padding-bottom: 0.4rem;
 }
 
 .breach-viewport.is-short-landscape .title-command-dock {
   gap: 0.45rem;
-  margin: 0;
 }
 
-.breach-viewport.is-short-landscape .aaa-cmd-item {
-  padding: 0.4rem 0.5rem 0.4rem 0.7rem;
+.breach-viewport.is-short-landscape .modern-ship-panel {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
 }
 
-.breach-viewport.is-short-landscape .aaa-cmd-item .cmd-title {
-  font-size: 0.84rem;
-}
-
-.breach-viewport.is-short-landscape .aaa-cmd-item.is-primary .cmd-title {
-  font-size: 1.05rem;
-}
-
-.breach-viewport.is-short-landscape .quick-ship-strip {
+.breach-viewport.is-short-landscape .modern-ship-strip {
+  padding-top: 0;
+  border-top: none;
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-.breach-viewport.is-short-landscape .quick-ship-pill small,
-.breach-viewport.is-short-landscape .cmd-meta,
-.breach-viewport.is-short-landscape .cmd-sub {
+.breach-viewport.is-short-landscape .modern-play-cta {
+  padding: 0.58rem 0.72rem;
+}
+
+.breach-viewport.is-short-landscape .play-cta-copy strong {
+  font-size: 0.95rem;
+}
+
+.breach-viewport.is-short-landscape .play-cta-copy small,
+.breach-viewport.is-short-landscape .play-cta-cue kbd {
   display: none;
 }
 
@@ -3524,30 +3520,23 @@ kbd {
 
 /* 모바일(390x844) & 좁은 화면 */
 @media (max-width: 720px) {
-  .teum-logo-art {
-    width: min(100%, 275px);
+  .breach-viewport.is-portrait .teum-glyph-stage {
+    width: 48px;
+    height: 52px;
+  }
+
+  .breach-viewport.is-portrait .teum-sub-title {
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
   }
 
   .teum-tagline {
     display: none;
   }
 
-  .title-mode-row {
-    flex-wrap: nowrap;
-    align-items: center;
-    gap: 0.35rem;
-  }
-
-  .mode-selector-strip {
-    gap: 0.24rem;
-    padding: 0;
-  }
-
-  .mode-tab {
-    transform: none;
-    padding: 0.34rem 0.44rem;
-    font-size: 0.7rem;
-    white-space: nowrap;
+  .modern-mode-pill {
+    padding: 0.4rem 0.25rem;
+    font-size: 0.71rem;
   }
 
   .title-best-block span {
@@ -3555,11 +3544,21 @@ kbd {
   }
 
   .title-best-block strong {
-    font-size: 0.96rem;
+    font-size: 0.92rem;
   }
 
-  .aaa-cmd-item.is-primary kbd {
+  .play-cta-cue kbd {
     display: none;
+  }
+
+  .modern-ship-chip {
+    padding: 0.36rem 0.12rem;
+    font-size: 0.68rem;
+  }
+
+  .modern-ship-thumb {
+    width: 24px;
+    height: 24px;
   }
 
   .settings-nav {
