@@ -209,7 +209,18 @@ export class ArenaRenderer {
   private springGrid3D = new SpringGrid3D();
   private fx3D = new FxSystem3D();
 
-  // 3D PBR 라이팅 리그 (금속 베벨 음영 + 동적 플레이어/충격 반사광)
+  // V11 3D 시네마틱 타이틀 틸트 & 출격 줌-인 전환용 아레나 피벗/월드 그룹
+  private arenaPivotGroup = new THREE.Group();
+  private arenaWorldGroup = new THREE.Group();
+  private bulkheadMeshes: THREE.Mesh[] = [];
+  private floorBackingMesh: THREE.Mesh | null = null;
+  private titlePointerX = 0;
+  private titlePointerY = 0;
+  private titleTiltBlend = 1;
+  private launchTransElapsed = 1;
+  private readonly launchTransDuration = 0.68;
+
+  // 3D PBR 라이팅 리그 (암색 금속 음영 + 동적 플레이어/충격 반사광)
   private hemiLight: THREE.HemisphereLight | null = null;
   private keyLight: THREE.DirectionalLight | null = null;
   private rimLight: THREE.DirectionalLight | null = null;
@@ -305,6 +316,8 @@ export class ArenaRenderer {
   private velocityVectorAttr: THREE.BufferAttribute | null = null;
   private deathMarkerGroup = new THREE.Group();
   private ghostGoalMarker: THREE.LineLoop | null = null;
+  private touchAnchorRing: THREE.LineLoop | null = null;
+  private touchCurrentRing: THREE.LineLoop | null = null;
 
   // 상태 타이머 & 카메라
   private trail: Array<{ x: number; y: number; timeMs: number }> = [];
@@ -336,7 +349,7 @@ export class ArenaRenderer {
   private camDistance = 680;
   private hangarSplitOpen = false;
   private titleSplitOpen = false;
-  private readonly wallThickness = 18;
+  private readonly wallThickness = 12;
 
   private readonly raycaster = new THREE.Raycaster();
   private readonly zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
@@ -420,7 +433,7 @@ export class ArenaRenderer {
     glRenderer.setSize(this.viewW, this.viewH, false);
     glRenderer.setClearColor(0x02040c, 1);
     glRenderer.toneMapping = THREE.ACESFilmicToneMapping;
-    glRenderer.toneMappingExposure = 1.08;
+    glRenderer.toneMappingExposure = 1.0;
     this.renderer = glRenderer;
 
     glRenderer.domElement.setAttribute('aria-label', '틈 3D 네온 격리 챔버');
@@ -430,16 +443,27 @@ export class ArenaRenderer {
     host.innerHTML = '';
     host.appendChild(glRenderer.domElement);
 
-    // Three.js 공식 5-Mip HDR UnrealBloomPass 파이프라인
-    const composer = new EffectComposer(glRenderer);
-    composer.setPixelRatio(this.computeResolution(this.viewW, this.viewH));
+    // V11 Linear HDR HalfFloatType + 5-Mip UnrealBloomPass 파이프라인
+    // (배경/기체 스프라이트는 <=1.0으로 블룸 번짐 0%, 네온 림·순백 코어·스파크·그리드 파동만 HDR >1.05 선택 발광!)
+    const dpr = this.computeResolution(this.viewW, this.viewH);
+    const hdrTarget = new THREE.WebGLRenderTarget(
+      Math.max(1, Math.round(this.viewW * dpr)),
+      Math.max(1, Math.round(this.viewH * dpr)),
+      { type: THREE.HalfFloatType },
+    );
+    const composer = new EffectComposer(glRenderer, hdrTarget);
+    composer.setPixelRatio(dpr);
     composer.setSize(this.viewW, this.viewH);
     const renderPass = new RenderPass(this.scene, this.camera);
+    const bloomScale = this.isMobileViewport(this.viewW) ? 0.5 : 1.0;
     const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(this.viewW, this.viewH),
-      0.76, // strength: 채도와 선명도를 살리는 정교한 HDR 네온 블룸 (화이트 백화 완전 차단!)
-      0.44, // radius
-      0.62, // threshold: 칠흑 우주 배경은 100% 보존하고 고휘도 네온 에지/코어/스파크만 발광!
+      new THREE.Vector2(
+        Math.max(64, Math.round(this.viewW * bloomScale)),
+        Math.max(64, Math.round(this.viewH * bloomScale)),
+      ),
+      0.85, // strength: 섹터별 동적 보간 (0.78~0.92)
+      0.32, // radius: 날카롭고 쫀득한 아케이드 네온 광휘
+      1.05, // threshold: 진짜 HDR (>1.05) 광원만 선택적 발광!
     );
     const outputPass = new OutputPass();
     composer.addPass(renderPass);
@@ -448,30 +472,35 @@ export class ArenaRenderer {
     this.composer = composer;
     this.bloomPass = bloomPass;
 
-    // 3D PBR 라이팅 리그 조립 (정반사 백화 0% + 묵직한 브러시드 건메탈 음영!)
+    // 3D PBR 라이팅 리그 조립 (정반사 백화 0% + 묵직한 암색 티타늄 음영)
     const cx = ARENA_BOUNDS.x + ARENA_BOUNDS.w / 2;
     const cy = -(ARENA_BOUNDS.y + ARENA_BOUNDS.h / 2);
-    this.hemiLight = new THREE.HemisphereLight(0x88d8ff, 0x0a1428, 1.02);
-    this.keyLight = new THREE.DirectionalLight(0xdcefff, 1.05);
-    this.keyLight.position.set(cx - 560, cy + 540, 210);
-    this.rimLight = new THREE.DirectionalLight(0x38bdf8, 0.82);
+    this.hemiLight = new THREE.HemisphereLight(0x80d4ff, 0x050b16, 0.85);
+    this.keyLight = new THREE.DirectionalLight(0xcbe8ff, 0.92);
+    this.keyLight.position.set(cx - 560, cy + 540, 220);
+    this.rimLight = new THREE.DirectionalLight(0x00deff, 0.72);
     this.rimLight.position.set(cx + 460, cy - 420, 190);
-    this.playerLight = new THREE.PointLight(0x38bdf8, 1.65, 220, 1.6);
+    this.playerLight = new THREE.PointLight(0x00dfff, 1.35, 210, 1.7);
     this.playerLight.position.set(cx, cy, 42);
     this.impactLight = new THREE.PointLight(0xff3655, 0, 320, 1.5);
     this.impactLight.position.set(cx, cy, 55);
     this.scene.add(this.hemiLight, this.keyLight, this.rimLight, this.playerLight, this.impactLight);
 
-    // 씬 조립
+    // 씬 조립 (경기장 전체를 중심 피벗 그룹으로 묶어 타이틀 3D 틸트 & 출격 진입 트랜지션 지원)
     this.scene.add(this.backdrop3D.group);
-    this.scene.add(this.springGrid3D.lineMesh);
+    this.arenaPivotGroup.position.set(cx, cy, 0);
+    this.arenaWorldGroup.position.set(-cx, -cy, 0);
+    this.arenaPivotGroup.add(this.arenaWorldGroup);
+    this.scene.add(this.arenaPivotGroup);
+
+    this.arenaWorldGroup.add(this.springGrid3D.lineMesh);
     this.buildArenaEnergyFrame();
-    this.scene.add(this.arenaFrameGroup);
-    this.scene.add(this.hazardRoot);
-    this.scene.add(this.fx3D.group);
+    this.arenaWorldGroup.add(this.arenaFrameGroup);
+    this.arenaWorldGroup.add(this.hazardRoot);
+    this.arenaWorldGroup.add(this.fx3D.group);
     await this.buildPlayer3D();
-    this.scene.add(this.playerRoot);
-    this.scene.add(this.deathMarkerGroup);
+    this.arenaWorldGroup.add(this.playerRoot);
+    this.arenaWorldGroup.add(this.deathMarkerGroup);
 
     if (this.destroyed) {
       this.destroy();
@@ -500,14 +529,30 @@ export class ArenaRenderer {
     this.initialized = true;
   }
 
+  private isMobileViewport(w: number): boolean {
+    if (w <= 640) return true;
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      try {
+        return window.matchMedia('(pointer: coarse)').matches && w <= 900;
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
   private computeResolution(w: number, h: number): number {
     const dpr = window.devicePixelRatio || 1;
-    const budgetCap = Math.sqrt(3_200_000 / Math.max(1, w * h));
-    return Math.max(1, Math.min(2, dpr, budgetCap));
+    const mobile = this.isMobileViewport(w);
+    const maxDpr = mobile ? 1.5 : 2;
+    const pixelBudget = mobile ? 1_550_000 : 3_200_000;
+    const budgetCap = Math.sqrt(pixelBudget / Math.max(1, w * h));
+    return Math.max(1, Math.min(maxDpr, dpr, budgetCap));
   }
 
   /**
-   * 프로시저럴 PBR 금속 바닥 패널 텍스처 (중앙 가독성을 해치지 않는 극저명도 건메탈 격실 타일)
+   * V11 심연 경기장 바닥 텍스처 (#030916 -> #071629, 극저명도 티타늄 패널)
+   * SpringGrid3D와 장애물·기체가 가장 선명하게 떠오르도록 노이즈를 극소화했습니다.
    */
   private createFloorPanelTexture(): THREE.CanvasTexture | null {
     if (typeof document === 'undefined') return null;
@@ -517,47 +562,37 @@ export class ArenaRenderer {
     const ctx = c.getContext('2d');
     if (!ctx) return null;
 
-    ctx.fillStyle = '#070d1b';
+    const grad = ctx.createRadialGradient(256, 256, 24, 256, 256, 360);
+    grad.addColorStop(0, '#071629');
+    grad.addColorStop(0.68, '#040d1d');
+    grad.addColorStop(1, '#020711');
+    ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 512, 512);
 
+    // 극미세 산업 패널 솔기 (시선 분산 0%)
     const step = 128;
-    for (let gy = 0; gy < 512; gy += step) {
-      for (let gx = 0; gx < 512; gx += step) {
-        ctx.fillStyle = (gx / step + gy / step) % 2 === 0 ? '#091122' : '#070e1c';
-        ctx.fillRect(gx + 3, gy + 3, step - 6, step - 6);
-        ctx.strokeStyle = 'rgba(72, 118, 168, 0.24)';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(gx + 3, gy + 3, step - 6, step - 6);
-
-        // 미세 모서리 리벳 & 내부 회로 홈
-        ctx.fillStyle = 'rgba(92, 146, 204, 0.22)';
-        ctx.fillRect(gx + 9, gy + 9, 4, 4);
-        ctx.fillRect(gx + step - 13, gy + 9, 4, 4);
-        ctx.fillRect(gx + 9, gy + step - 13, 4, 4);
-        ctx.fillRect(gx + step - 13, gy + step - 13, 4, 4);
-
-        ctx.strokeStyle = 'rgba(56, 142, 212, 0.1)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(gx + 22, gy + step / 2);
-        ctx.lineTo(gx + step - 22, gy + step / 2);
-        ctx.stroke();
-      }
+    ctx.strokeStyle = 'rgba(20, 80, 113, 0.14)';
+    ctx.lineWidth = 1;
+    for (let i = step; i < 512; i += step) {
+      ctx.beginPath();
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i, 512);
+      ctx.moveTo(0, i);
+      ctx.lineTo(512, i);
+      ctx.stroke();
     }
 
     const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(3, 3.6);
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }
 
   /**
-   * Disc Room + Nex Machina + Geometry Wars 3 결합형 3D PBR 기계식 격리 챔버 프레임:
-   * - 프로시저럴 PBR 건메탈 바닥 패널 (Z = -8, 조명 반사!)
-   * - 외곽 중장갑 3D PBR 격벽 베젤 + 레일 홈 + 경고등 노드 8기
-   * - 상·하 이중 HDR 네온 레일 + 4모서리 유압 클램프·회전 크리스탈 파일런
+   * V11 슬림 티타늄 격리 프레임 + 초선명 내부 HDR 네온 경계 + 4코너 에너지 노드:
+   * - 외곽 구조 프레임을 6px로 슬림화해 경기장이 좁은 상자에 갇힌 느낌 해소
+   * - 내부 발광 경계 HDR 1.9 + 코너 노드 HDR 2.7로 시선을 경기장 내부로 100% 집중!
    */
   private buildArenaEnergyFrame(): void {
     const { x, y, w, h } = ARENA_BOUNDS;
@@ -565,75 +600,81 @@ export class ArenaRenderer {
     const x1 = x + w;
     const y0 = -y;
     const y1 = -(y + h);
-    const wallH = 14;
-    const frameW = 12;
+    const wallH = 11;
+    const frameW = 6.2;
 
-    // 0. PBR 기계식 바닥 패널 플레이트 (Z = -8, 무광 브러시드 건메탈)
+    // 0. V11 심연 경기장 바닥 (#030916 -> #071629)
     this.floorPanelTex = this.createFloorPanelTexture();
     this.floorPanelMat = new THREE.MeshStandardMaterial({
-      color: 0x0b1526,
+      color: 0xffffff,
       map: this.floorPanelTex ?? undefined,
-      metalness: 0.35,
-      roughness: 0.82,
-      emissive: 0x020611,
-      emissiveIntensity: 0.32,
+      metalness: 0.18,
+      roughness: 0.9,
+      emissive: 0x020814,
+      emissiveIntensity: 0.35,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.94,
     });
-    const floorBacking = new THREE.Mesh(new THREE.PlaneGeometry(w + 4, h + 4), this.floorPanelMat);
+    const floorBacking = new THREE.Mesh(new THREE.PlaneGeometry(w + 2, h + 2), this.floorPanelMat);
     floorBacking.position.set(x + w / 2, -(y + h / 2), -8);
+    this.floorBackingMesh = floorBacking;
     this.arenaFrameGroup.add(floorBacking);
 
-    // 0-B. 외곽 3D PBR 중장갑 건메탈 격벽 프레임 (무광 아노다이징 마감 -> 정반사 블룸 글레어 0%!)
+    // 0-B. 슬림 6px 암색 티타늄 외곽 프레임 (#102A40, 정반사 백화 0%)
     this.bulkheadMetalMat = new THREE.MeshStandardMaterial({
-      color: 0x1a2636,
-      metalness: 0.42,
+      color: 0x102a40,
+      metalness: 0.45,
       roughness: 0.78,
-      emissive: 0x050e1d,
-      emissiveIntensity: 0.25,
+      emissive: 0x040f1d,
+      emissiveIntensity: 0.22,
+      transparent: true,
+      opacity: 0.96,
     });
     const bulkheadSides: Array<[number, number, number, number]> = [
-      [(x0 + x1) / 2, y0 + frameW / 2 + 1, w + frameW * 2 + 2, frameW],
-      [(x0 + x1) / 2, y1 - frameW / 2 - 1, w + frameW * 2 + 2, frameW],
-      [x0 - frameW / 2 - 1, (y0 + y1) / 2, frameW, h + 2],
-      [x1 + frameW / 2 + 1, (y0 + y1) / 2, frameW, h + 2],
+      [(x0 + x1) / 2, y0 + frameW / 2 + 1.2, w + frameW * 2 + 2.4, frameW],
+      [(x0 + x1) / 2, y1 - frameW / 2 - 1.2, w + frameW * 2 + 2.4, frameW],
+      [x0 - frameW / 2 - 1.2, (y0 + y1) / 2, frameW, h + 2.4],
+      [x1 + frameW / 2 + 1.2, (y0 + y1) / 2, frameW, h + 2.4],
     ];
+    this.bulkheadMeshes = [];
     for (const [bx, by, bw, bh] of bulkheadSides) {
       const m = new THREE.Mesh(this.unitBoxGeo, this.bulkheadMetalMat);
-      m.position.set(bx, by, wallH * 0.45);
-      m.scale.set(bw, bh, wallH * 1.15);
+      m.position.set(bx, by, wallH * 0.42);
+      m.scale.set(bw, bh, wallH);
       this.arenaFrameGroup.add(m);
+      this.bulkheadMeshes.push(m);
     }
 
-    // 벽면 위 기계식 경고등 노드 8기 (예고 시 앰버 / 충돌 시 크림슨)
+    // 슬림 경고등 노드 8기 (평상시 절제, 예고 시 앰버 HDR 1.4 / 충돌 시 크림슨 HDR 2.0)
     const beaconCoords: Array<[number, number, number, number]> = [
-      [x0 + w * 0.25, y0 + frameW * 0.55, 22, 3.2],
-      [x0 + w * 0.75, y0 + frameW * 0.55, 22, 3.2],
-      [x0 + w * 0.25, y1 - frameW * 0.55, 22, 3.2],
-      [x0 + w * 0.75, y1 - frameW * 0.55, 22, 3.2],
-      [x0 - frameW * 0.55, y0 - h * 0.28, 3.2, 22],
-      [x0 - frameW * 0.55, y0 - h * 0.72, 3.2, 22],
-      [x1 + frameW * 0.55, y0 - h * 0.28, 3.2, 22],
-      [x1 + frameW * 0.55, y0 - h * 0.72, 3.2, 22],
+      [x0 + w * 0.25, y0 + frameW * 0.55 + 1, 18, 2.2],
+      [x0 + w * 0.75, y0 + frameW * 0.55 + 1, 18, 2.2],
+      [x0 + w * 0.25, y1 - frameW * 0.55 - 1, 18, 2.2],
+      [x0 + w * 0.75, y1 - frameW * 0.55 - 1, 18, 2.2],
+      [x0 - frameW * 0.55 - 1, y0 - h * 0.28, 2.2, 18],
+      [x0 - frameW * 0.55 - 1, y0 - h * 0.72, 2.2, 18],
+      [x1 + frameW * 0.55 + 1, y0 - h * 0.28, 2.2, 18],
+      [x1 + frameW * 0.55 + 1, y0 - h * 0.72, 2.2, 18],
     ];
     for (const [bx, by, bw, bh] of beaconCoords) {
       const bMat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(0x38bdf8).multiplyScalar(1.1),
+        color: new THREE.Color(0x00deff).multiplyScalar(0.95),
         transparent: true,
-        opacity: 0.78,
+        opacity: 0.72,
       });
       const bMesh = new THREE.Mesh(this.unitBoxGeo, bMat);
-      bMesh.position.set(bx, by, wallH + 1.2);
-      bMesh.scale.set(bw, bh, 2.2);
+      bMesh.position.set(bx, by, wallH + 0.6);
+      bMesh.scale.set(bw, bh, 1.6);
       this.arenaFrameGroup.add(bMesh);
       this.wallBeaconMats.push(bMat);
+      this.bulkheadMeshes.push(bMesh);
     }
 
-    // 1. 내측 반투명 에너지 장벽 4면 (Z = 0..14)
+    // 1. 내측 극박 에너지 장벽 4면 (Z = 0..11)
     this.borderWallMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0x1478e8),
+      color: new THREE.Color(0x00deff),
       transparent: true,
-      opacity: 0.14,
+      opacity: 0.1,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
       depthWrite: false,
@@ -647,15 +688,15 @@ export class ArenaRenderer {
     for (const [wx, wy, ww, wh] of wallDefs) {
       const m = new THREE.Mesh(this.unitBoxGeo, this.borderWallMat);
       m.position.set(wx, wy, wallH / 2);
-      m.scale.set(ww > 2 ? ww : 1.5, wh > 2 ? wh : 1.5, wallH);
+      m.scale.set(ww > 2 ? ww : 1.2, wh > 2 ? wh : 1.2, wallH);
       this.arenaFrameGroup.add(m);
     }
 
-    // 2. 상·하 이중 HDR 네온 와이어프레임 레일 (Z = 0 & Z = 14)
+    // 2. 상·하 이중 HDR 네온 경계 레일 (Z = 0.5 & Z = 11, HDR 1.9로 면도날처럼 선명!)
     this.borderTopMat = new THREE.LineBasicMaterial({
-      color: new THREE.Color(0x36c2ff).multiplyScalar(1.9),
+      color: new THREE.Color(0x00deff).multiplyScalar(1.95),
       transparent: true,
-      opacity: 0.96,
+      opacity: 0.98,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -669,9 +710,9 @@ export class ArenaRenderer {
       return new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), this.borderTopMat!);
     };
     this.arenaFrameGroup.add(makeRectLoop(0.5, 0));
-    this.arenaFrameGroup.add(makeRectLoop(wallH, 1.5));
+    this.arenaFrameGroup.add(makeRectLoop(wallH, 1.0));
 
-    // 3. 4모서리에서 Z축으로 치솟는 3D 회전 크리스탈 에너지 파일런
+    // 3. 4코너 5px HDR 2.7 에너지 노드 파일런
     const corners: Array<[number, number]> = [
       [x0, y0],
       [x1, y0],
@@ -680,27 +721,27 @@ export class ArenaRenderer {
     ];
     for (const [cx, cy] of corners) {
       const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(0x36a3ff).multiplyScalar(1.6),
+        color: new THREE.Color(0x00deff).multiplyScalar(2.1),
         transparent: true,
-        opacity: 0.48,
+        opacity: 0.65,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
       const wireMat = new THREE.LineBasicMaterial({
-        color: new THREE.Color(0xb8f3ff).multiplyScalar(2.2),
+        color: new THREE.Color(0xedffff).multiplyScalar(2.7),
         transparent: true,
-        opacity: 0.96,
+        opacity: 0.98,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
       const core = new THREE.Mesh(this.unitOctGeo, mat);
-      core.scale.set(4.6, 4.6, 12);
+      core.scale.set(2.4, 2.4, 6.2);
       const wire = new THREE.LineSegments(this.unitOctEdges, wireMat);
-      wire.scale.set(5.2, 5.2, 13.5);
+      wire.scale.set(2.9, 2.9, 7.2);
 
       const g = new THREE.Group();
       g.add(core, wire);
-      g.position.set(cx, cy, 14);
+      g.position.set(cx, cy, 11.5);
       this.arenaFrameGroup.add(g);
       this.cornerPylons.push({ group: g, mat, wireMat });
     }
@@ -712,9 +753,9 @@ export class ArenaRenderer {
     pGeo.setAttribute('position', this.progressPosAttr);
     pGeo.setDrawRange(0, 0);
     this.progressMat = new THREE.LineBasicMaterial({
-      color: new THREE.Color(0x30f5cf).multiplyScalar(2.4),
+      color: new THREE.Color(0x30f5cf).multiplyScalar(2.3),
       transparent: true,
-      opacity: 0.98,
+      opacity: 0.96,
       blending: THREE.AdditiveBlending,
       depthWrite: false,
     });
@@ -884,7 +925,7 @@ export class ArenaRenderer {
       });
       const gmMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), gm);
       gmMesh.visible = false;
-      this.scene.add(gmMesh);
+      this.arenaWorldGroup.add(gmMesh);
       this.phaseGhostMeshes.push({ mesh: gmMesh, mat: gm });
     }
 
@@ -1036,7 +1077,36 @@ export class ArenaRenderer {
     this.ghostGoalMarker = new THREE.LineLoop(this.unitDiamondGeo, goalMat);
     this.ghostGoalMarker.renderOrder = 21;
     this.ghostGoalMarker.visible = false;
-    this.scene.add(this.ghostGoalMarker);
+    this.arenaWorldGroup.add(this.ghostGoalMarker);
+
+    // 모바일 1-핑거 터치 드래그 실시간 시각 피드백 링 (경기장 안·밖 어디서나 부드럽게 표시)
+    const touchAnchorMat = new THREE.LineBasicMaterial({
+      color: new THREE.Color(0x00deff).multiplyScalar(1.25),
+      transparent: true,
+      opacity: 0.24,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const touchCurMat = new THREE.LineBasicMaterial({
+      color: new THREE.Color(0xf1ffff).multiplyScalar(1.35),
+      transparent: true,
+      opacity: 0.34,
+      blending: THREE.AdditiveBlending,
+      depthTest: false,
+      depthWrite: false,
+    });
+    this.touchAnchorRing = new THREE.LineLoop(this.unitCircleGeo, touchAnchorMat);
+    this.touchAnchorRing.scale.setScalar(18);
+    this.touchAnchorRing.position.z = 17;
+    this.touchAnchorRing.renderOrder = 23;
+    this.touchAnchorRing.visible = false;
+    this.touchCurrentRing = new THREE.LineLoop(this.unitCircleGeo, touchCurMat);
+    this.touchCurrentRing.scale.setScalar(10);
+    this.touchCurrentRing.position.z = 17.2;
+    this.touchCurrentRing.renderOrder = 24;
+    this.touchCurrentRing.visible = false;
+    this.arenaWorldGroup.add(this.touchAnchorRing, this.touchCurrentRing);
   }
 
   // ==================== Zero-GC 3D 풀 관리 ====================
@@ -1311,6 +1381,33 @@ export class ArenaRenderer {
     }
   }
 
+  /**
+   * 타이틀 화면에서 포인터 이동에 따른 미세 3D 시차(±1.5°)를 반영합니다.
+   */
+  setTitlePointer(nx: number, ny: number): void {
+    this.titlePointerX = Math.max(-1, Math.min(1, nx));
+    this.titlePointerY = Math.max(-1, Math.min(1, ny));
+    this.backdrop3D.setPointerParallax(this.titlePointerX, this.titlePointerY);
+  }
+
+  /**
+   * 타이틀 로비에서 선택된 기체의 시그니처 컬러를 3D 중앙 포털 에너지 광원에 동기화합니다.
+   */
+  setTitleChassisColor(hex: string | number): void {
+    this.backdrop3D.setChassisAccent(hex);
+  }
+
+  /**
+   * 출격 시 타이틀의 3D 틸트 구도에서 인게임 정면 카메라로 680ms 동안 빨려 들어가듯 정렬합니다.
+   */
+  triggerLaunchTransition(): void {
+    this.launchTransElapsed = 0;
+    const cx = ARENA_BOUNDS.x + ARENA_BOUNDS.w / 2;
+    const cy = ARENA_BOUNDS.y + ARENA_BOUNDS.h / 2;
+    this.springGrid3D.applyImpulse(cx, cy, 240, 110, -180, DESIGN_TOKENS.playerEnergy, 1.25);
+    this.fx3D.spawnRing(cx, cy, 14, 210, DESIGN_TOKENS.playerEnergy, 0.48, 8);
+  }
+
   getArenaScreenRect(): ArenaScreenRect {
     const wt = this.wallThickness;
     const left = this.worldOffsetX + ARENA_BOUNDS.x * this.worldScale;
@@ -1373,14 +1470,12 @@ export class ArenaRenderer {
       }
     } else if (this.titleSplitOpen) {
       if (!isPortrait && this.viewW >= 880 && this.viewH >= 500) {
-        const leftMenuW = Math.max(440, Math.min(560, Math.round(this.viewW * 0.39)));
-        const rightAvailW = Math.max(180, this.viewW - leftMenuW - 56);
-        const topReserve = 76;
-        const bottomReserve = 42;
-        const availH = Math.max(160, this.viewH - topReserve - bottomReserve);
-        this.worldScale = Math.min(rightAvailW / framedW, availH / framedH);
-        screenCenterX = leftMenuW + 24 + rightAvailW / 2;
-        screenCenterY = topReserve + availH / 2;
+        // V11 AAA 시네마틱 타이틀: 우측 70vw / 49vh 균열 중심에 3D 홀로그램 시연 스테이지 배치
+        const availH = Math.max(180, this.viewH * 0.78);
+        const availW = Math.max(180, this.viewW * 0.48);
+        this.worldScale = Math.min(availW / framedW, availH / framedH);
+        screenCenterX = this.viewW * 0.7;
+        screenCenterY = this.viewH * 0.49;
       } else if (isPortrait) {
         const topReserve = Math.min(132, Math.max(82, this.viewH * 0.105));
         const bottomReserve = Math.min(286, Math.max(248, this.viewH * 0.31));
@@ -1399,17 +1494,22 @@ export class ArenaRenderer {
         screenCenterY = topReserve + availH / 2;
       }
     } else if (isPortrait) {
-      const topReserve = Math.min(118, Math.max(78, this.viewH * 0.085));
-      const bottomReserve = Math.min(104, Math.max(66, this.viewH * 0.075));
-      const sidePad = Math.max(10, Math.min(26, this.viewW * 0.024));
+      // 모바일 세로 인게임 최적화: 경기장은 상단 HUD 바로 아래 95%+ 폭으로 극대화하고,
+      // 상단 여백 낭비 없이 위쪽에 안정적으로 밀착해 하단에 넓은 엄지 컨트롤 패드 존 확보!
+      const topReserve = Math.min(86, Math.max(58, this.viewH * 0.072));
+      const bottomReserve = Math.min(220, Math.max(150, this.viewH * 0.21));
+      const sidePad = Math.max(4, Math.min(14, this.viewW * 0.012));
       const availW = Math.max(80, this.viewW - sidePad * 2);
       const availH = Math.max(80, this.viewH - topReserve - bottomReserve);
       this.worldScale = Math.min(availW / framedW, availH / framedH);
+      const actualFrameH = framedH * this.worldScale;
+      const slackY = Math.max(0, availH - actualFrameH);
       screenCenterX = this.viewW / 2;
-      screenCenterY = topReserve + availH / 2;
+      screenCenterY = topReserve + actualFrameH / 2 + Math.min(18, slackY * 0.14);
     } else {
-      const topReserve = this.viewH < 500 ? 60 : Math.min(96, Math.max(76, this.viewH * 0.09));
-      const bottomReserve = this.viewH < 500 ? 10 : Math.min(34, Math.max(18, this.viewH * 0.028));
+      // V11 인게임: 초슬림 부유형 HUD(44px) 덕분에 경기장 화면 높이를 84~88vh로 시원하게 확보!
+      const topReserve = this.viewH < 500 ? 60 : Math.min(82, Math.max(64, this.viewH * 0.072));
+      const bottomReserve = this.viewH < 500 ? 10 : Math.min(28, Math.max(16, this.viewH * 0.024));
       const availW = Math.max(80, this.viewW - 44);
       const availH = Math.max(80, this.viewH - topReserve - bottomReserve);
       this.worldScale = Math.min(availW / framedW, availH / framedH);
@@ -1489,7 +1589,11 @@ export class ArenaRenderer {
       this.renderer.setSize(nextW, nextH, false);
       this.composer.setPixelRatio(nextRes);
       this.composer.setSize(nextW, nextH);
-      this.bloomPass?.setSize(nextW, nextH);
+      const bloomScale = this.isMobileViewport(nextW) ? 0.5 : 1.0;
+      this.bloomPass?.setSize(
+        Math.max(64, Math.round(nextW * bloomScale)),
+        Math.max(64, Math.round(nextH * bloomScale)),
+      );
       this.updateCameraLayout();
     }
   }
@@ -1520,6 +1624,7 @@ export class ArenaRenderer {
     const palette = buildPalette(frame.sector, settings.colorblind);
     const skin = this.resolveSkin(frame.player.chassis, skinId);
     const low = settings.reducedMotion || this.automaticLowQuality;
+    const sparkMul = settings.flashScale <= 0.05 ? 0.4 : low ? 0.45 : 1.0;
 
     for (const ev of events) {
       const px = ev.x ?? frame.player.x;
@@ -1542,22 +1647,23 @@ export class ArenaRenderer {
             frame.player.x,
             frame.player.y,
             tangentAng,
-            low ? 8 : 26,
+            Math.max(4, Math.round(14 * sparkMul)),
             grazeColor,
-            220,
-            0.34,
+            245,
+            0.18,
+            3.1,
           );
-          this.fx3D.spawnRing(frame.player.x, frame.player.y, 8, 42, grazeColor, 0.3, 8);
-          this.springGrid3D.applyImpulse(frame.player.x, frame.player.y, 115, 95, -145, grazeColor, 1.15);
+          this.fx3D.spawnRing(frame.player.x, frame.player.y, 8, 44, grazeColor, 0.28, 8);
+          this.springGrid3D.applyImpulse(frame.player.x, frame.player.y, 108, 88, -140, grazeColor, 1.25);
           this.grazeRimFlash = 1.0;
           this.triggerImpactLight(frame.player.x, frame.player.y, grazeColor, 4.2);
           break;
         }
         case 'activate':
           if (!low) {
-            this.fx3D.spawnSparks(px, py, 14, palette.lethalCore, 150, 0.32, 8, 2.3);
-            this.springGrid3D.applyImpulse(px, py, 120, 65, -110, palette.lethalCore, 0.82);
-            this.triggerImpactLight(px, py, palette.lethalCore, 2.8);
+            this.fx3D.spawnSparks(px, py, Math.max(4, Math.round(12 * sparkMul)), palette.lethalRim, 155, 0.28, 8, 2.5);
+            this.springGrid3D.applyImpulse(px, py, 118, 65, -115, palette.lethalRim, 0.92);
+            this.triggerImpactLight(px, py, palette.lethalRim, 2.6);
           }
           break;
         case 'skill_cast': {
@@ -1566,46 +1672,48 @@ export class ArenaRenderer {
           this.fx3D.spawnSparks(
             frame.player.x,
             frame.player.y,
-            low ? 16 : 64,
+            Math.max(10, Math.round(48 * sparkMul)),
             castColor,
-            260,
-            0.52,
+            265,
+            0.46,
             10,
-            2.8,
+            3.0,
           );
-          this.fx3D.spawnRing(frame.player.x, frame.player.y, 10, isNova ? 115 : 68, castColor, 0.42, 8);
+          // V11 오버드라이브 시차 120ms 이중 충격파 링 (Astra 3-2 D)
+          this.fx3D.spawnRing(frame.player.x, frame.player.y, 10, isNova ? 124 : 72, castColor, 0.44, 8, 0);
           if (isNova) {
-            this.fx3D.spawnBurstSphere(frame.player.x, frame.player.y, 10, 92, castColor, 0.44);
+            this.fx3D.spawnRing(frame.player.x, frame.player.y, 12, 138, DESIGN_TOKENS.playerCore, 0.48, 8.5, 0.12);
+            this.fx3D.spawnBurstSphere(frame.player.x, frame.player.y, 10, 96, castColor, 0.44);
           }
           this.springGrid3D.applyImpulse(
             frame.player.x,
             frame.player.y,
             isNova ? 220 : 140,
-            isNova ? 165 : 105,
-            isNova ? -240 : -150,
+            isNova ? 155 : 105,
+            isNova ? -235 : -150,
             castColor,
-            1.35,
+            1.4,
           );
-          this.triggerImpactLight(frame.player.x, frame.player.y, castColor, 5.5);
+          this.triggerImpactLight(frame.player.x, frame.player.y, castColor, 5.2);
           break;
         }
         case 'skill_ward_block':
-          this.fx3D.spawnSparks(px, py, low ? 10 : 32, palette.safeBeacon, 210, 0.38, 10, 2.5);
-          this.fx3D.spawnRing(px, py, 6, 46, palette.safeBeacon, 0.28, 8);
-          this.springGrid3D.applyImpulse(px, py, 95, 90, -135, palette.safeBeacon, 1.0);
+          this.fx3D.spawnSparks(px, py, Math.max(8, Math.round(28 * sparkMul)), palette.safeBeacon, 215, 0.34, 10, 2.8);
+          this.fx3D.spawnRing(px, py, 6, 48, palette.safeBeacon, 0.28, 8);
+          this.springGrid3D.applyImpulse(px, py, 95, 90, -135, palette.safeBeacon, 1.05);
           break;
         case 'phase_pass':
           this.fx3D.spawnSparks(
             frame.player.x,
             frame.player.y,
-            low ? 12 : 36,
+            Math.max(8, Math.round(32 * sparkMul)),
             DESIGN_TOKENS.specialViolet,
-            220,
-            0.42,
+            225,
+            0.38,
             10,
-            2.6,
+            2.9,
           );
-          this.fx3D.spawnRing(frame.player.x, frame.player.y, 8, 56, DESIGN_TOKENS.specialViolet, 0.34, 8);
+          this.fx3D.spawnRing(frame.player.x, frame.player.y, 8, 58, DESIGN_TOKENS.specialViolet, 0.32, 8);
           this.springGrid3D.applyImpulse(
             frame.player.x,
             frame.player.y,
@@ -1613,7 +1721,7 @@ export class ArenaRenderer {
             105,
             -160,
             DESIGN_TOKENS.specialViolet,
-            1.1,
+            1.15,
           );
           this.phaseGhosts.push({
             x: frame.player.x,
@@ -1627,20 +1735,20 @@ export class ArenaRenderer {
           this.fx3D.spawnSparks(
             frame.player.x,
             frame.player.y,
-            low ? 18 : 70,
+            Math.max(14, Math.round(56 * sparkMul)),
             skin.primary,
             280,
-            0.52,
+            0.48,
             10,
-            2.8,
+            3.0,
           );
-          this.fx3D.spawnBurstSphere(frame.player.x, frame.player.y, 8, 88, skin.primary, 0.42);
-          this.fx3D.spawnRing(frame.player.x, frame.player.y, 8, 95, 0xffffff, 0.36, 9);
-          this.springGrid3D.applyImpulse(frame.player.x, frame.player.y, 195, 160, -230, skin.primary, 1.4);
-          if (!settings.reducedMotion) {
+          this.fx3D.spawnBurstSphere(frame.player.x, frame.player.y, 8, 88, skin.primary, 0.4);
+          this.fx3D.spawnRing(frame.player.x, frame.player.y, 8, 98, 0xffffff, 0.34, 9);
+          this.springGrid3D.applyImpulse(frame.player.x, frame.player.y, 195, 155, -225, skin.primary, 1.45);
+          if (!settings.reducedMotion && settings.flashScale > 0.05) {
             this.triggerShake(3.6 * settings.shakeScale, 0.16);
           }
-          this.triggerImpactLight(frame.player.x, frame.player.y, skin.primary, 6.2);
+          this.triggerImpactLight(frame.player.x, frame.player.y, skin.primary, 6.0);
           break;
         case 'sector_advance': {
           this.sectorPulse = 1.0;
@@ -1648,47 +1756,47 @@ export class ArenaRenderer {
           this.milestoneColor = palette.envAccent;
           const cx = ARENA_BOUNDS.x + ARENA_BOUNDS.w / 2;
           const cy = ARENA_BOUNDS.y + ARENA_BOUNDS.h / 2;
-          this.springGrid3D.applyImpulse(cx, cy, 320, 155, -240, palette.envAccent, 1.4);
-          this.fx3D.spawnRing(cx, cy, 20, 270, palette.envAccent, 0.65, 6);
+          this.springGrid3D.applyImpulse(cx, cy, 320, 150, -240, palette.envAccent, 1.45);
+          this.fx3D.spawnRing(cx, cy, 20, 275, palette.envAccent, 0.62, 6);
           break;
         }
         case 'death':
-          // Geometry Wars 3 시그니처 거대 폭발 (140 스파크 + 이중 에너지 구체 + Z축 대진동!)
+          // V11 GW3 폭발: 고속 벡터 파편 + 순백 코어 파편 + 충격파 링 + Z축 깊은 중력 함몰
           this.fx3D.spawnSparks(
             frame.player.x,
             frame.player.y,
-            low ? 28 : 140,
-            palette.lethalCore,
-            340,
-            0.78,
-            10,
-            3.0,
-          );
-          this.fx3D.spawnSparks(
-            frame.player.x,
-            frame.player.y,
-            low ? 12 : 60,
-            0xffffff,
-            250,
+            Math.max(18, Math.round(52 * sparkMul)),
+            palette.lethalRim,
+            345,
             0.52,
-            12,
+            10,
             3.2,
           );
-          this.fx3D.spawnBurstSphere(frame.player.x, frame.player.y, 6, 130, palette.lethalCore, 0.56);
-          this.fx3D.spawnRing(frame.player.x, frame.player.y, 6, 150, 0xffffff, 0.45, 9);
+          this.fx3D.spawnSparks(
+            frame.player.x,
+            frame.player.y,
+            Math.max(10, Math.round(32 * sparkMul)),
+            0xffffff,
+            260,
+            0.38,
+            12,
+            3.5,
+          );
+          this.fx3D.spawnBurstSphere(frame.player.x, frame.player.y, 6, 130, palette.lethalRim, 0.44);
+          this.fx3D.spawnRing(frame.player.x, frame.player.y, 6, 156, 0xffffff, 0.38, 9);
           this.springGrid3D.applyImpulse(
             frame.player.x,
             frame.player.y,
             260,
-            210,
+            195,
             -310,
-            palette.lethalCore,
-            1.5,
+            palette.lethalRim,
+            1.55,
           );
-          if (!settings.reducedMotion) {
-            this.triggerShake(5.5 * settings.shakeScale, 0.2);
+          if (!settings.reducedMotion && settings.flashScale > 0.05) {
+            this.triggerShake(5.2 * settings.shakeScale, 0.2);
           }
-          this.triggerImpactLight(frame.player.x, frame.player.y, palette.lethalCore, 8.0);
+          this.triggerImpactLight(frame.player.x, frame.player.y, palette.lethalRim, 7.6);
           break;
       }
     }
@@ -1732,6 +1840,9 @@ export class ArenaRenderer {
       this.shakeTimer = Math.max(0, this.shakeTimer - dt);
       if (this.shakeTimer <= 0) this.shakeMagnitude = 0;
     }
+    if (this.launchTransElapsed < this.launchTransDuration) {
+      this.launchTransElapsed = Math.min(this.launchTransDuration, this.launchTransElapsed + dt);
+    }
 
     for (let i = this.phaseGhosts.length - 1; i >= 0; i--) {
       const gh = this.phaseGhosts[i];
@@ -1766,25 +1877,25 @@ export class ArenaRenderer {
     );
     const skin = this.resolveSkin(frame.player.chassis, skinId);
 
-    // 1. UnrealBloomPass 3단계 정밀 강도 조절 (섬광 0% / 50% / 100% + 모션 감소 안전 캡!)
+    // 1. V11 섹터별 Linear HDR UnrealBloomPass 3단계 정밀 튜닝 (배경/기체 번짐 0%!)
     if (this.bloomPass) {
-      const pulseBoost = this.milestonePulse * 0.2;
-      let strength = 0.72 + pulseBoost;
-      let radius = 0.42;
-      let threshold = 0.6;
+      const pulseBoost = this.milestonePulse * 0.18;
+      let strength = palette.bloomStrength + pulseBoost;
+      let radius = palette.bloomRadius;
+      let threshold = palette.bloomThreshold;
       if (settings.flashScale <= 0.05) {
-        strength = 0.28;
-        radius = 0.26;
-        threshold = 0.74;
+        strength = palette.bloomStrength * 0.35;
+        radius = palette.bloomRadius * 0.72;
+        threshold = palette.bloomThreshold + 0.14;
       } else if (settings.flashScale <= 0.65) {
-        strength = 0.5 + pulseBoost * 0.5;
-        radius = 0.34;
-        threshold = 0.66;
+        strength = palette.bloomStrength * 0.65 + pulseBoost * 0.45;
+        radius = palette.bloomRadius * 0.86;
+        threshold = palette.bloomThreshold + 0.05;
       }
       if (settings.reducedMotion) {
-        strength = Math.min(strength, 0.34);
-        radius = Math.min(radius, 0.3);
-        threshold = Math.max(threshold, 0.7);
+        strength = Math.min(strength, palette.bloomStrength * 0.42);
+        radius = Math.min(radius, 0.26);
+        threshold = Math.max(threshold, 1.15);
       }
       this.bloomPass.strength = strength;
       this.bloomPass.radius = radius;
@@ -1794,22 +1905,59 @@ export class ArenaRenderer {
     // 1-B. 3D PBR 라이팅 리그 섹터 & 동적 반사광 동기화
     const envColor = frame.chronoActive ? DESIGN_TOKENS.bestGold : palette.envAccent;
     if (this.hemiLight) {
-      this.hemiLight.color.setHex(envColor).lerp(new THREE.Color(0xc8e8ff), 0.45);
+      this.hemiLight.color.setHex(envColor).lerp(new THREE.Color(0xc8e8ff), 0.35);
     }
     if (this.rimLight) {
       this.rimLight.color.setHex(envColor);
     }
     if (this.impactLight) {
-      const flashMul = settings.flashScale <= 0.05 ? 0.22 : settings.flashScale <= 0.65 ? 0.62 : 1.0;
+      const flashMul = settings.flashScale <= 0.05 ? 0.2 : settings.flashScale <= 0.65 ? 0.6 : 1.0;
       this.impactLight.intensity = this.impactLightIntensity * flashMul;
     }
 
-    // 2. 3D 카메라 동적 미세 패럴랙스 + 셰이크 (Z=0 판정 정확도 100% 보존!)
+    // 2. V12 모바일-퍼스트 타이틀 로비 vs 격납고/인게임 3D 무대 전환
+    const isTitleLobby = Boolean(opts.isTitleShowcase) && !this.hangarSplitOpen;
+    this.arenaPivotGroup.visible = !isTitleLobby;
+
+    const launchT =
+      this.launchTransElapsed < this.launchTransDuration
+        ? 1 - Math.pow(1 - this.launchTransElapsed / this.launchTransDuration, 3)
+        : 1;
     const chamberCenterX = ARENA_BOUNDS.x + ARENA_BOUNDS.w / 2;
     const chamberCenterY = ARENA_BOUNDS.y + ARENA_BOUNDS.h / 2;
+
+    if (isTitleLobby) {
+      // 타이틀 로비에서는 네모 격자판을 끄고 4K 중앙 에너지 포털 백드롭만 초경량 60fps 렌더!
+      this.camera.position.set(chamberCenterX, -chamberCenterY, this.camDistance);
+      this.camera.lookAt(chamberCenterX, -chamberCenterY, 0);
+      this.camera.updateMatrixWorld();
+      this.backdrop3D.update(
+        this.visualClock,
+        opts.snapEffects ? frame.sector : this.targetSector,
+        false,
+        Math.max(this.sectorPulse, this.milestonePulse),
+        settings.reducedMotion,
+        true,
+      );
+      this.composer.render();
+      return;
+    }
+
+    const introScale = settings.reducedMotion ? 1 : 0.94 + 0.06 * launchT;
+    this.arenaPivotGroup.position.set(chamberCenterX, -chamberCenterY, 0);
+    this.arenaPivotGroup.rotation.set(0, 0, 0);
+    this.arenaPivotGroup.scale.setScalar(introScale);
+
+    for (let i = 0; i < this.bulkheadMeshes.length; i++) {
+      this.bulkheadMeshes[i].visible = true;
+    }
+    if (this.floorPanelMat) {
+      this.floorPanelMat.opacity = 0.94;
+    }
+
     const normPx = (frame.player.x - chamberCenterX) / (ARENA_BOUNDS.w / 2);
     const normPy = (frame.player.y - chamberCenterY) / (ARENA_BOUNDS.h / 2);
-    const tiltAmt = settings.reducedMotion ? 0 : 18;
+    const tiltAmt = settings.reducedMotion || this.isMobileViewport(this.viewW) ? 0 : 12;
     this.smoothCamTiltX += (normPx * tiltAmt - this.smoothCamTiltX) * 0.08;
     this.smoothCamTiltY += (-normPy * tiltAmt - this.smoothCamTiltY) * 0.08;
 
@@ -1829,7 +1977,7 @@ export class ArenaRenderer {
     this.camera.lookAt(chamberCenterX + shakeX * 0.35, -chamberCenterY + shakeY * 0.35, 0);
     this.camera.updateMatrixWorld();
 
-    // 3. 3D 우주 네뷸라 + 20개 방사형 와이어프레임 기둥 업데이트
+    // 3. V12 인게임 2.5D 백드롭 (외부 심도 감광)
     const pulseAmt = Math.max(this.sectorPulse, this.milestonePulse);
     this.backdrop3D.update(
       this.visualClock,
@@ -1837,9 +1985,10 @@ export class ArenaRenderer {
       frame.chronoActive,
       pulseAmt,
       settings.reducedMotion,
+      false,
     );
 
-    // 4. 기체 이동 항적을 Z축 3D 물리 탄성 그리드에 주입 & 버퍼 동기화
+    // 4. 기체 이동 항적을 Z축 3D 물리 탄성 그리드(33×41)에 주입 & 버퍼 동기화
     if (!low && frame.outcome === 'alive') {
       this.springGrid3D.applyWake(
         frame.player.x,
@@ -1850,8 +1999,9 @@ export class ArenaRenderer {
       );
     }
     this.springGrid3D.syncGeometry(
-      frame.chronoActive ? DESIGN_TOKENS.bestGold : palette.envAccent,
-      0.34,
+      frame.chronoActive ? DESIGN_TOKENS.bestGold : palette.envGrid,
+      frame.chronoActive ? DESIGN_TOKENS.bestGold : palette.envGridMajor,
+      0.32,
     );
 
     // 5. 아레나 3D 네온 에너지 경계 & 파일런 & 섹터 진행도 레이저 갱신
@@ -1933,6 +2083,20 @@ export class ArenaRenderer {
       opts.showBlackboxVectors,
     );
 
+    // 7-B. 모바일 터치 드래그 실시간 시각 피드백 링
+    if (this.touchAnchorRing && this.touchCurrentRing) {
+      const po = opts.pointerOverlay;
+      if (po?.active && po.isTouch && frame.outcome === 'alive') {
+        this.touchAnchorRing.visible = true;
+        this.touchAnchorRing.position.set(po.anchor.x, -po.anchor.y, 17);
+        this.touchCurrentRing.visible = true;
+        this.touchCurrentRing.position.set(po.current.x, -po.current.y, 17.2);
+      } else {
+        this.touchAnchorRing.visible = false;
+        this.touchCurrentRing.visible = false;
+      }
+    }
+
     // 8. 5-Mip HDR UnrealBloomPass 컴포저 렌더!
     this.composer.render();
   }
@@ -1947,40 +2111,41 @@ export class ArenaRenderer {
       : frame.outcome === 'hit'
         ? palette.lethalCore
         : palette.envAccent;
-    const boost = 1.25 + Math.max(this.sectorPulse, this.milestonePulse) * 0.65;
+    const boost = 1.85 + Math.max(this.sectorPulse, this.milestonePulse) * 0.75;
     this.borderTopMat?.color.setHex(borderHex).multiplyScalar(boost);
     this.borderWallMat?.color.setHex(borderHex);
     if (this.bulkheadMetalMat) {
-      this.bulkheadMetalMat.emissive.setHex(borderHex).multiplyScalar(0.12);
+      this.bulkheadMetalMat.color.setHex(palette.envChamberEdge);
+      this.bulkheadMetalMat.emissive.setHex(borderHex).multiplyScalar(0.14);
     }
     if (this.floorPanelMat) {
-      this.floorPanelMat.emissive.setHex(borderHex).multiplyScalar(0.06);
+      this.floorPanelMat.emissive.setHex(palette.envChamber).multiplyScalar(0.45);
     }
 
     const beaconHex =
       frame.outcome === 'hit'
-        ? palette.lethalCore
+        ? palette.lethalRim
         : hasWarning
           ? palette.warnCore
           : borderHex;
-    const beaconPulse = hasWarning ? 0.68 + 0.32 * Math.sin(this.visualClock * 16) : 0.76;
+    const beaconPulse = hasWarning ? 0.72 + 0.28 * Math.sin(this.visualClock * 16) : 0.78;
     for (let i = 0; i < this.wallBeaconMats.length; i++) {
       const bm = this.wallBeaconMats[i];
-      bm.color.setHex(beaconHex).multiplyScalar(hasWarning ? 1.38 : 1.05);
+      bm.color.setHex(beaconHex).multiplyScalar(hasWarning ? 1.65 : 1.12);
       bm.opacity = beaconPulse;
     }
 
     const pylonHex =
       frame.outcome === 'hit'
-        ? palette.lethalCore
+        ? palette.lethalRim
         : hasWarning
           ? palette.warnCore
           : borderHex;
     for (let i = 0; i < this.cornerPylons.length; i++) {
       const p = this.cornerPylons[i];
       p.group.rotation.z = this.visualClock * (i % 2 === 0 ? 1.2 : -1.2);
-      p.mat.color.setHex(pylonHex).multiplyScalar(1.05);
-      p.wireMat.color.setHex(0xffffff).multiplyScalar(1.18);
+      p.mat.color.setHex(pylonHex).multiplyScalar(1.22);
+      p.wireMat.color.setHex(pylonHex).lerp(new THREE.Color(0xffffff), 0.32).multiplyScalar(1.58);
     }
 
     // 섹터 진행도 외곽 HDR 레이저
@@ -2045,32 +2210,32 @@ export class ArenaRenderer {
     if (a < 0.02 || h.w <= 0.5 || h.h <= 0.5) return;
     const cat = classifyHazard(h);
     if (cat === 'beam') {
-      // 광선 잔열(Afterglow) 3D 소멸
+      // 광선 해제 잔선 (#60748A 슬레이트 잔광, Bloom 비대상으로 활성 광선과 즉시 구별)
       const cyl = this.acquireCylinder();
       const horiz = h.w >= h.h;
       const len = horiz ? h.w : h.h;
-      const thick = Math.max(1.2, (horiz ? h.h : h.w) * 0.34 * a);
+      const thick = Math.max(1.0, (horiz ? h.h : h.w) * 0.24 * a);
       cyl.group.position.set(h.x, -h.y, 9);
       cyl.group.rotation.set(0, 0, horiz ? -h.angle + Math.PI / 2 : -h.angle);
       cyl.coreMesh.scale.set(thick * 0.25, len, thick * 0.25);
-      cyl.outerMesh.scale.set(thick * 0.72, len, thick * 0.72);
-      cyl.coreMat.color.setHex(palette.warnHot).multiplyScalar(1.1);
-      cyl.coreMat.opacity = a * 0.55;
-      cyl.outerMat.color.setHex(palette.lethalCore).multiplyScalar(0.9);
-      cyl.outerMat.opacity = a * 0.32;
+      cyl.outerMesh.scale.set(thick * 0.65, len, thick * 0.65);
+      cyl.coreMat.color.setHex(palette.retiringSlate).multiplyScalar(0.85);
+      cyl.coreMat.opacity = a * 0.52;
+      cyl.outerMat.color.setHex(palette.retiringSlate).multiplyScalar(0.55);
+      cyl.outerMat.opacity = a * 0.28;
       return;
     }
     const box = this.acquireBox();
     box.group.position.set(h.x, -h.y, 4);
     box.group.rotation.set(0, 0, -h.angle);
-    box.fillMesh.scale.set(h.w, h.h, 6);
-    box.wireMesh.scale.set(h.w, h.h, 6);
+    box.fillMesh.scale.set(h.w, h.h, 5);
+    box.wireMesh.scale.set(h.w, h.h, 5);
     box.coreBar.visible = false;
-    box.fillMat.color.setHex(0x1f2a38);
-    box.fillMat.emissive.setHex(palette.lethalCore);
+    box.fillMat.color.setHex(0x111a29);
+    box.fillMat.emissive.setHex(palette.retiringSlate);
     box.fillMat.emissiveIntensity = 0.14;
-    box.fillMat.opacity = a * 0.22;
-    box.wireMat.color.setHex(palette.lethalCore).multiplyScalar(1.05);
+    box.fillMat.opacity = a * 0.18;
+    box.wireMat.color.setHex(palette.retiringSlate).multiplyScalar(0.75);
     box.wireMat.opacity = a * 0.45;
   }
 
@@ -2123,29 +2288,29 @@ export class ArenaRenderer {
       return;
     }
 
-    // 공통 3D 앰버 와이어프레임 프리뷰 박스 (딥 앰버 유리 채움 + 선명한 네온 외곽선만 발광 -> 화이트아웃 0%!)
-    const riseH = cat === 'floor_hatch' ? 4 + ramp * 10 : 5 + ramp * 13;
+    // 공통 3D 앰버 예고 와이어프레임 (HDR 1.25~1.65 엣지 + 극저명도 채움 -> 활성 위험과 0.1초 구분!)
+    const riseH = cat === 'floor_hatch' ? 4 + ramp * 9 : 5 + ramp * 12;
     const box = this.acquireBox();
     box.group.position.set(h.x, -h.y, riseH / 2);
     box.group.rotation.set(0, 0, -h.angle);
     box.fillMesh.scale.set(h.w, h.h, riseH);
     box.wireMesh.scale.set(h.w, h.h, riseH);
-    box.fillMat.color.setHex(0x3a2004);
-    box.fillMat.emissive.setHex(0x2b1400);
-    box.fillMat.emissiveIntensity = 0.28;
-    box.fillMat.metalness = 0.45;
-    box.fillMat.roughness = 0.55;
-    box.fillMat.opacity = (0.2 + 0.22 * ramp) * alpha;
-    box.wireMat.color.setHex(palette.warnCore).multiplyScalar(1.22 + ramp * 0.42);
-    box.wireMat.opacity = (0.62 + 0.36 * ramp) * alpha;
+    box.fillMat.color.setHex(0x281604);
+    box.fillMat.emissive.setHex(0x1f0f00);
+    box.fillMat.emissiveIntensity = 0.22;
+    box.fillMat.metalness = 0.42;
+    box.fillMat.roughness = 0.65;
+    box.fillMat.opacity = (0.16 + 0.2 * ramp) * alpha;
+    box.wireMat.color.setHex(palette.warnCore).multiplyScalar(1.28 + ramp * 0.48);
+    box.wireMat.opacity = (0.66 + 0.34 * ramp) * alpha;
 
-    // 내부에서 안으로 차오르는 3D 카운트다운 코어
+    // 내부 수축/충전 카운트다운 코어
     const charge = 0.18 + 0.78 * ramp;
     box.coreBar.visible = true;
     box.coreBar.position.set(0, 0, 0);
     box.coreBar.scale.set(h.w * charge, h.h * charge, Math.max(1.0, riseH * 0.14));
-    box.coreMat.color.setHex(0x6e3a00).multiplyScalar(0.82);
-    box.coreMat.opacity = (0.2 + 0.24 * ramp) * alpha;
+    box.coreMat.color.setHex(palette.warnCore).multiplyScalar(0.68);
+    box.coreMat.opacity = (0.16 + 0.24 * ramp) * alpha;
   }
 
   private renderActive3D(
@@ -2158,45 +2323,51 @@ export class ArenaRenderer {
     const alpha = Math.max(0, Math.min(1, (h.opacity ?? 1) * alphaMul));
     if (alpha < 0.02 || h.w <= 0.4 || h.h <= 0.4) return;
     const cat = classifyHazard(h);
-    const boost = isKiller ? 2.1 : 1.56;
-    const mainHex = isKiller ? 0xffffff : palette.lethalCore;
+    // V11.1 3단 루미넌스: 선명한 다크 건메탈 몸체 + 고채도 위험 림(HDR 2.65~3.2) + 순백 핫 코어(HDR 3.2~3.8)
+    const rimBoost = isKiller ? 3.4 : 2.75;
+    const mainHex = isKiller ? 0xffffff : palette.lethalRim;
     const isColorblindAmber = palette.lethalCore === 0xff8a00;
-    const armorBodyHex = isColorblindAmber ? 0x3b2814 : 0x263244;
-    const armorEmissiveHex = isColorblindAmber ? 0x3d1e04 : 0x330615;
-    const darkFillHex = isColorblindAmber ? 0x452105 : 0x360516;
+    const bodyWallHex = isColorblindAmber ? 0x342310 : 0x1b2940;
+    const bodyPistonHex = isColorblindAmber ? 0x3a2713 : 0x22334c;
+    const bodyShutterHex = isColorblindAmber ? 0x301f0f : 0x18253b;
+    const bodyRotorHex = isColorblindAmber ? 0x362412 : 0x202f4d;
+    const bodySawHex = isColorblindAmber ? 0x3a2815 : 0x25324a;
+    const bodyHatchHex = isColorblindAmber ? 0x2a1605 : 0x0b1222;
+    const bodyShardHex = isColorblindAmber ? 0x381e09 : 0x222e4f;
+    const bodyEmissiveHex = isColorblindAmber ? 0x3d1c03 : 0x380619;
 
     if (cat === 'beam') {
-      // 1. 조준 광선: 3D 발광 실린더 플라즈마 레이저 + 8면체 터릿 발사기
+      // 1. 조준 광선: 순백 플라즈마 코어(HDR 3.6) + 고채도 외광(HDR 2.2) + 양단 터릿 발사기
       const cyl = this.acquireCylinder();
       const horiz = h.w >= h.h;
       const len = horiz ? h.w : h.h;
-      const thick = Math.max(2.5, (horiz ? h.h : h.w) * 0.56);
+      const thick = Math.max(2.6, (horiz ? h.h : h.w) * 0.56);
       cyl.group.position.set(h.x, -h.y, 10);
       cyl.group.rotation.set(0, 0, horiz ? -h.angle + Math.PI / 2 : -h.angle);
-      cyl.coreMesh.scale.set(thick * 0.24, len, thick * 0.24);
+      cyl.coreMesh.scale.set(thick * 0.26, len, thick * 0.26);
       cyl.outerMesh.scale.set(thick * 0.78, len, thick * 0.78);
-      cyl.coreMat.color.setHex(0xffffff).multiplyScalar(1.65);
+      cyl.coreMat.color.setHex(palette.lethalHot).multiplyScalar(3.6);
       cyl.coreMat.opacity = alpha;
-      cyl.outerMat.color.setHex(palette.lethalCore).multiplyScalar(1.42);
-      cyl.outerMat.opacity = 0.5 * alpha;
+      cyl.outerMat.color.setHex(palette.lethalRim).multiplyScalar(2.25);
+      cyl.outerMat.opacity = 0.54 * alpha;
 
       if (h.anchorPoint) {
         const oct = this.acquirePrism('oct');
         oct.group.position.set(h.anchorPoint.x, -h.anchorPoint.y, 12);
         oct.group.rotation.set(this.visualClock * 4, this.visualClock * 3, 0);
         oct.group.scale.setScalar(8.5);
-        oct.fillMat.color.setHex(armorBodyHex);
-        oct.fillMat.emissive.setHex(palette.lethalCore);
-        oct.fillMat.emissiveIntensity = 0.48;
-        oct.fillMat.opacity = 0.92 * alpha;
-        oct.wireMat.color.setHex(0xffffff).multiplyScalar(1.65);
+        oct.fillMat.color.setHex(0x271124);
+        oct.fillMat.emissive.setHex(palette.lethalRim);
+        oct.fillMat.emissiveIntensity = 0.32;
+        oct.fillMat.opacity = 0.94 * alpha;
+        oct.wireMat.color.setHex(palette.lethalHot).multiplyScalar(2.8);
         oct.wireMat.opacity = alpha;
       }
       return;
     }
 
     if (cat === 'shard_downpour' || cat === 'shard_lance') {
-      // 2. 소나기 / 에너지 창: 진행 방향이 100% 직관적인 3D 회전 크림슨 4면체 스피어 (아이템 오인 원천 차단!)
+      // 2. 소나기 / 에너지 창: 암색 코어 + 강렬한 위험 림(HDR 2.6) 4면 스피어 (진행 방향 즉각 판독!)
       let rot: number;
       let L: number;
       let T: number;
@@ -2215,169 +2386,168 @@ export class ArenaRenderer {
       const cone = this.acquirePrism('cone');
       cone.group.position.set(h.x, -h.y, 11);
       cone.group.rotation.set(this.visualClock * 6.5, 0, -rot);
-      cone.group.scale.set(L * 0.54, T * 0.62, T * 0.62);
-      cone.fillMat.color.setHex(0x4a1020);
-      cone.fillMat.emissive.setHex(palette.lethalCore);
-      cone.fillMat.emissiveIntensity = 0.42;
-      cone.fillMat.opacity = 0.92 * alpha;
-      cone.wireMat.color.setHex(isKiller ? 0xffffff : palette.lethalCore).multiplyScalar(1.75);
+      cone.group.scale.set(L * 0.56, T * 0.64, T * 0.64);
+      cone.fillMat.color.setHex(bodyShardHex);
+      cone.fillMat.emissive.setHex(palette.lethalRim);
+      cone.fillMat.emissiveIntensity = 0.28;
+      cone.fillMat.opacity = 0.94 * alpha;
+      cone.wireMat.color.setHex(isKiller ? 0xffffff : palette.lethalRim).multiplyScalar(2.7);
       cone.wireMat.opacity = alpha;
 
       if (!low && Math.random() < 0.22) {
-        this.fx3D.spawnSparks(h.x, h.y, 1, palette.lethalCore, 55, 0.22, 10, 2.2);
+        this.fx3D.spawnSparks(h.x, h.y, 1, palette.lethalRim, 60, 0.18, 10, 2.7);
       }
       return;
     }
 
     if (cat === 'shard_orb') {
-      // 3. 탄막 에너지 코어: 3D PBR 8면체 크리스탈 + 순백 HDR 엣지
+      // 3. 탄막 에너지 코어: 암색 프리즘 + 순백 핫 엣지(HDR 3.1)
       const oct = this.acquirePrism('oct');
-      const r = Math.max(4, Math.min(h.w, h.h) * 0.55);
+      const r = Math.max(4, Math.min(h.w, h.h) * 0.56);
       oct.group.position.set(h.x, -h.y, 11);
       oct.group.rotation.set(this.visualClock * 5.2, this.visualClock * 4.1, 0);
       oct.group.scale.setScalar(r);
-      oct.fillMat.color.setHex(0x4c1222);
-      oct.fillMat.emissive.setHex(palette.lethalCore);
-      oct.fillMat.emissiveIntensity = 0.45;
-      oct.fillMat.opacity = 0.9 * alpha;
-      oct.wireMat.color.setHex(0xffffff).multiplyScalar(1.72);
+      oct.fillMat.color.setHex(bodyShardHex);
+      oct.fillMat.emissive.setHex(palette.lethalRim);
+      oct.fillMat.emissiveIntensity = 0.34;
+      oct.fillMat.opacity = 0.92 * alpha;
+      oct.wireMat.color.setHex(palette.lethalHot).multiplyScalar(2.9);
       oct.wireMat.opacity = alpha;
       return;
     }
 
     if (cat === 'drone') {
-      // 4. 추적 드론: 3D PBR 20면체 건메탈-크림슨 헌터
+      // 4. 추적 드론: 암색 헌터 다면체 + 순백 렌즈 엣지(HDR 3.0)
       const r = Math.max(6, Math.min(h.w, h.h) * 0.56);
       const ico = this.acquirePrism('ico');
       ico.group.position.set(h.x, -h.y, 12);
       ico.group.rotation.set(this.visualClock * 3.2, this.visualClock * 4.5, 0);
       ico.group.scale.setScalar(r);
-      ico.fillMat.color.setHex(armorBodyHex);
-      ico.fillMat.emissive.setHex(palette.lethalCore);
-      ico.fillMat.emissiveIntensity = 0.44;
-      ico.fillMat.opacity = 0.92 * alpha;
-      ico.wireMat.color.setHex(0xffffff).multiplyScalar(1.78);
+      ico.fillMat.color.setHex(bodyShardHex);
+      ico.fillMat.emissive.setHex(palette.lethalRim);
+      ico.fillMat.emissiveIntensity = 0.32;
+      ico.fillMat.opacity = 0.94 * alpha;
+      ico.wireMat.color.setHex(palette.lethalHot).multiplyScalar(2.95);
       ico.wireMat.opacity = alpha;
       return;
     }
 
     if (cat === 'rotor_saw') {
-      // 5. 원형 톱날 (Disc Room 영감!): 진짜 12치 3D 압출 메탈 톱날 디스크 고속 회전!
+      // 5. 원형 톱날: 암색 금속 12치 톱날(#1A2232) + 고휘도 적색 림(HDR 2.6) + 순백 중심 링(HDR 3.2)
       const r = Math.max(6, Math.min(h.w, h.h) * 0.54);
       const saw = this.acquirePrism('saw');
       saw.group.position.set(h.x, -h.y, 11);
       saw.group.rotation.set(0, 0, -h.angle - this.visualClock * 11);
       saw.group.scale.set(r, r, 11);
-      saw.fillMat.color.setHex(0x364456);
-      saw.fillMat.emissive.setHex(palette.lethalCore);
-      saw.fillMat.emissiveIntensity = 0.34;
-      saw.fillMat.metalness = 0.48;
-      saw.fillMat.roughness = 0.62;
+      saw.fillMat.color.setHex(bodySawHex);
+      saw.fillMat.emissive.setHex(palette.lethalRim);
+      saw.fillMat.emissiveIntensity = 0.22;
+      saw.fillMat.metalness = 0.5;
+      saw.fillMat.roughness = 0.66;
       saw.fillMat.opacity = 0.96 * alpha;
-      saw.wireMat.color.setHex(mainHex).multiplyScalar(1.75);
+      saw.wireMat.color.setHex(mainHex).multiplyScalar(2.65);
       saw.wireMat.opacity = alpha;
 
       const ring = this.acquireLoop('circle');
       ring.loop.position.set(h.x, -h.y, 13.5);
       ring.loop.rotation.set(0, 0, -this.visualClock * 8);
-      ring.loop.scale.setScalar(r * 0.42);
-      ring.mat.color.setHex(0xffffff).multiplyScalar(1.65);
-      ring.mat.opacity = 0.9 * alpha;
+      ring.loop.scale.setScalar(r * 0.4);
+      ring.mat.color.setHex(palette.lethalHot).multiplyScalar(3.2);
+      ring.mat.opacity = 0.94 * alpha;
       return;
     }
 
     if (cat === 'floor_hatch') {
-      // 6. 체커판 바닥 해치: 3D 금속 케이지 + 딥 크림슨 방전 기둥 + 상승 에너지 웨이브
+      // 6. 체커판 바닥 해치: 깊은 심연 패널(#080E19) + 강렬한 개방부 위험 림(HDR 2.4) + 상승 방전 웨이브
       const pulse = 0.88 + 0.12 * Math.sin(this.visualClock * 16);
-      const fieldH = 22 * pulse;
+      const fieldH = 20 * pulse;
       const box = this.acquireBox();
       box.group.position.set(h.x, -h.y, fieldH / 2);
       box.group.rotation.set(0, 0, -h.angle);
       box.fillMesh.scale.set(h.w, h.h, fieldH);
       box.wireMesh.scale.set(h.w, h.h, fieldH);
-      box.fillMat.color.setHex(darkFillHex);
-      box.fillMat.emissive.setHex(palette.lethalCore);
-      box.fillMat.emissiveIntensity = 0.24;
-      box.fillMat.metalness = 0.4;
-      box.fillMat.roughness = 0.5;
-      box.fillMat.opacity = 0.52 * alpha;
-      box.wireMat.color.setHex(mainHex).multiplyScalar(boost);
+      box.fillMat.color.setHex(bodyHatchHex);
+      box.fillMat.emissive.setHex(palette.lethalRim);
+      box.fillMat.emissiveIntensity = 0.18;
+      box.fillMat.metalness = 0.38;
+      box.fillMat.roughness = 0.6;
+      box.fillMat.opacity = 0.56 * alpha;
+      box.wireMat.color.setHex(mainHex).multiplyScalar(rimBoost);
       box.wireMat.opacity = 0.98 * alpha;
 
       const riseT = (this.visualClock * 1.9 + (h.x + h.y) * 0.01) % 1;
       box.coreBar.visible = true;
       box.coreBar.position.set(0, 0, -fieldH / 2 + riseT * fieldH);
-      box.coreBar.scale.set(h.w * 0.92, h.h * 0.92, 1.4);
-      box.coreMat.color.setHex(palette.lethalCore).multiplyScalar(1.35);
-      box.coreMat.opacity = Math.sin(riseT * Math.PI) * 0.42 * alpha;
+      box.coreBar.scale.set(h.w * 0.9, h.h * 0.9, 1.3);
+      box.coreMat.color.setHex(palette.lethalRim).multiplyScalar(1.95);
+      box.coreMat.opacity = Math.sin(riseT * Math.PI) * 0.48 * alpha;
       return;
     }
 
     if (cat === 'rotor_blade' || cat === 'rotor_cord') {
-      // 7. 회전날 & 자이로 허브 + 반투명 회전 잔상 호(Motion Arc Trail)!
+      // 7. 회전날: 암색 블레이드(#162039) + 고채도 위험 림 + 순백 날끝·코어(HDR 3.2) + 짧은 원호 트레일
       const box = this.acquireBox();
       const bh = cat === 'rotor_cord' ? 9 : 14;
       box.group.position.set(h.x, -h.y, bh / 2 + 3);
       box.group.rotation.set(0, 0, -h.angle);
       box.fillMesh.scale.set(h.w, h.h, bh);
       box.wireMesh.scale.set(h.w, h.h, bh);
-      box.fillMat.color.setHex(armorBodyHex);
-      box.fillMat.emissive.setHex(armorEmissiveHex);
-      box.fillMat.emissiveIntensity = 0.32;
-      box.fillMat.metalness = 0.46;
-      box.fillMat.roughness = 0.64;
-      box.fillMat.opacity = 0.92 * alpha;
-      box.wireMat.color.setHex(mainHex).multiplyScalar(boost);
+      box.fillMat.color.setHex(bodyRotorHex);
+      box.fillMat.emissive.setHex(bodyEmissiveHex);
+      box.fillMat.emissiveIntensity = 0.2;
+      box.fillMat.metalness = 0.48;
+      box.fillMat.roughness = 0.68;
+      box.fillMat.opacity = 0.94 * alpha;
+      box.wireMat.color.setHex(mainHex).multiplyScalar(rimBoost);
       box.wireMat.opacity = alpha;
 
       const horiz = h.w >= h.h;
       const longLen = horiz ? h.w : h.h;
       const shortLen = horiz ? h.h : h.w;
 
-      // 블레이드 중심 고채도 플라즈마 코어
+      // 블레이드 중심 순백-로즈 플라즈마 코어
       box.coreBar.visible = true;
-      box.coreBar.position.set(0, 0, 0.8);
+      box.coreBar.position.set(0, 0, bh * 0.25);
       box.coreBar.scale.set(
-        horiz ? h.w * 0.96 : Math.max(1.8, h.w * 0.28),
-        horiz ? Math.max(1.8, h.h * 0.28) : h.h * 0.96,
+        horiz ? h.w * 0.96 : Math.max(2.2, h.w * 0.34),
+        horiz ? Math.max(2.2, h.h * 0.34) : h.h * 0.96,
         bh * 0.44,
       );
-      box.coreMat.color.setHex(palette.lethalHot).multiplyScalar(1.52);
-      box.coreMat.opacity = 0.88 * alpha;
+      box.coreMat.color.setHex(palette.lethalRim).lerp(new THREE.Color(palette.lethalHot), 0.55).multiplyScalar(2.65);
+      box.coreMat.opacity = 0.95 * alpha;
 
-      // 블레이드 양단 강화 날끝 팁(End Caps)
+      // 날끝 강화 팁
       const tipLen = Math.min(10, longLen * 0.14);
       box.endCapA.visible = true;
       box.endCapB.visible = true;
-      box.capMat.color.setHex(0x4c5d72);
-      box.capMat.emissive.setHex(palette.lethalCore);
-      box.capMat.emissiveIntensity = 0.42;
+      box.capMat.color.setHex(0x2b3b54);
+      box.capMat.emissive.setHex(palette.lethalRim);
+      box.capMat.emissiveIntensity = 0.35;
       box.capMat.opacity = 0.96 * alpha;
       if (horiz) {
         box.endCapA.position.set(-h.w / 2 + tipLen / 2, 0, 0);
         box.endCapB.position.set(h.w / 2 - tipLen / 2, 0, 0);
-        box.endCapA.scale.set(tipLen, shortLen + 1.6, bh + 1.5);
-        box.endCapB.scale.set(tipLen, shortLen + 1.6, bh + 1.5);
+        box.endCapA.scale.set(tipLen, shortLen + 1.4, bh + 1.4);
+        box.endCapB.scale.set(tipLen, shortLen + 1.4, bh + 1.4);
       } else {
         box.endCapA.position.set(0, -h.h / 2 + tipLen / 2, 0);
         box.endCapB.position.set(0, h.h / 2 - tipLen / 2, 0);
-        box.endCapA.scale.set(shortLen + 1.6, tipLen, bh + 1.5);
-        box.endCapB.scale.set(shortLen + 1.6, tipLen, bh + 1.5);
+        box.endCapA.scale.set(shortLen + 1.4, tipLen, bh + 1.4);
+        box.endCapB.scale.set(shortLen + 1.4, tipLen, bh + 1.4);
       }
 
-      // 중심 3D 회전 자이로 허브 + 회전 잔상 호(Motion Arc Trail)
       const useAnchor = h.kind === 'corner-sweep' || h.kind === 'echo-sweep';
       const hubX = useAnchor && h.anchorPoint ? h.anchorPoint.x : h.x;
       const hubY = useAnchor && h.anchorPoint ? h.anchorPoint.y : h.y;
       const hub = this.acquirePrism('oct');
       hub.group.position.set(hubX, -hubY, 13);
       hub.group.rotation.set(this.visualClock * 3.5, this.visualClock * 5, 0);
-      hub.group.scale.setScalar(9.5);
-      hub.fillMat.color.setHex(0x3a4a60);
-      hub.fillMat.emissive.setHex(palette.lethalCore);
-      hub.fillMat.emissiveIntensity = 0.45;
-      hub.fillMat.opacity = 0.94 * alpha;
-      hub.wireMat.color.setHex(0xffffff).multiplyScalar(1.7);
+      hub.group.scale.setScalar(9.0);
+      hub.fillMat.color.setHex(0x1f2d42);
+      hub.fillMat.emissive.setHex(palette.lethalRim);
+      hub.fillMat.emissiveIntensity = 0.3;
+      hub.fillMat.opacity = 0.95 * alpha;
+      hub.wireMat.color.setHex(palette.lethalHot).multiplyScalar(3.0);
       hub.wireMat.opacity = alpha;
 
       if (!low && longLen > 30) {
@@ -2386,13 +2556,13 @@ export class ArenaRenderer {
         arc.mesh.position.set(hubX, -hubY, 8.5);
         arc.mesh.rotation.set(0, 0, -h.angle - (horiz ? 0 : Math.PI / 2));
         arc.mesh.scale.set(radius, radius, 1);
-        arc.mat.color.setHex(palette.lethalCore).multiplyScalar(0.95);
-        arc.mat.opacity = 0.12 * alpha;
+        arc.mat.color.setHex(palette.lethalRim).multiplyScalar(1.35);
+        arc.mat.opacity = 0.14 * alpha;
       }
       return;
     }
 
-    // 8. 피스톤 유압 로드 / 피스톤 해머 / 기계식 셔터 / 이동 벽 / 강철 블록 (PBR 메탈 구조 차별화!)
+    // 8. 피스톤 / 셔터 / 이동 벽 / 강철 블록 (3단 루미넌스: 암색 금속 바디 + 고휘도 위험 림 + 순백 절단/충격 코어!)
     const isShield = cat === 'shield_cover';
     const isPistonRod = cat === 'piston_rod';
     const isPistonHead = cat === 'piston_head';
@@ -2402,14 +2572,14 @@ export class ArenaRenderer {
       cat === 'shard_wave'
         ? 10
         : isShield
-          ? 28
+          ? 26
           : isPistonHead
-            ? 26
+            ? 24
             : isPistonRod
-              ? 13
+              ? 12
               : isMovingWall
-                ? 22
-                : 20;
+                ? 20
+                : 18;
 
     const box = this.acquireBox();
     box.group.position.set(h.x, -h.y, height3D / 2);
@@ -2418,55 +2588,60 @@ export class ArenaRenderer {
     box.wireMesh.scale.set(h.w, h.h, height3D);
 
     box.fillMat.color.setHex(
-      isShield ? 0x0c423d : isPistonRod ? 0x263140 : isPistonHead ? 0x36222c : armorBodyHex,
+      isShield
+        ? 0x093632
+        : isPistonRod || isPistonHead
+          ? bodyPistonHex
+          : isShutter
+            ? bodyShutterHex
+            : bodyWallHex,
     );
-    box.fillMat.emissive.setHex(
-      isShield ? 0x083830 : isPistonRod ? 0x160a10 : armorEmissiveHex,
-    );
-    box.fillMat.emissiveIntensity = isPistonRod ? 0.2 : isPistonHead ? 0.36 : 0.28;
-    box.fillMat.metalness = 0.42;
+    box.fillMat.emissive.setHex(isShield ? 0x062e28 : bodyEmissiveHex);
+    box.fillMat.emissiveIntensity = isPistonRod ? 0.22 : isPistonHead ? 0.36 : 0.28;
+    box.fillMat.metalness = 0.44;
     box.fillMat.roughness = 0.68;
-    box.fillMat.opacity = (isShield ? 0.72 : 0.92) * alpha;
+    box.fillMat.opacity = (isShield ? 0.72 : 0.94) * alpha;
 
     box.wireMat.color
       .setHex(isShield ? DESIGN_TOKENS.safeZone : mainHex)
-      .multiplyScalar(isPistonRod ? 1.15 : boost);
+      .multiplyScalar(isPistonRod ? 2.1 : rimBoost);
     box.wireMat.opacity = alpha;
 
-    // 중앙 에너지 코어 / 유압 리브 바
+    // 활성 핵심부 순백-적색 코어 스트립 (임시 박스 느낌 0%!)
     const horiz = h.w >= h.h;
     box.coreBar.visible = true;
-    box.coreBar.position.set(0, 0, height3D * 0.24);
+    box.coreBar.position.set(0, 0, height3D * 0.34);
     box.coreBar.scale.set(
-      horiz ? Math.max(2, h.w - 6) : Math.max(1.8, Math.min(4.2, h.w * 0.26)),
-      horiz ? Math.max(1.8, Math.min(4.2, h.h * 0.26)) : Math.max(2, h.h - 6),
+      horiz ? Math.max(3, h.w - 6) : Math.max(2.2, Math.min(4.6, h.w * 0.28)),
+      horiz ? Math.max(2.2, Math.min(4.6, h.h * 0.28)) : Math.max(3, h.h - 6),
       isPistonHead ? 4.4 : 2.8,
     );
     box.coreMat.color
-      .setHex(isShield ? 0x70ffe8 : isPistonHead ? palette.warnHot : palette.lethalCore)
-      .multiplyScalar(isPistonRod ? 0.95 : 1.5);
-    box.coreMat.opacity = (isPistonRod ? 0.48 : 0.86) * alpha;
+      .setHex(isShield ? 0x70ffe8 : isPistonHead || isShutter ? palette.lethalHot : palette.lethalRim)
+      .multiplyScalar(isPistonRod ? 1.85 : isPistonHead || isShutter ? 3.2 : 2.65);
+    box.coreMat.opacity = (isPistonRod ? 0.72 : 0.94) * alpha;
 
-    // 기계식 끝단 구조물 (이동 벽 레일 슈 / 셔터 절단 조 / 피스톤 충격 범퍼 / 블록 리브)
     if (!isPistonRod && Math.max(h.w, h.h) >= 18) {
-      const capThick = isShutter ? Math.min(9, Math.max(h.w, h.h) * 0.16) : Math.min(11, Math.max(h.w, h.h) * 0.14);
+      const capThick = isShutter
+        ? Math.min(8.5, Math.max(h.w, h.h) * 0.15)
+        : Math.min(10, Math.max(h.w, h.h) * 0.13);
       box.endCapA.visible = true;
       box.endCapB.visible = true;
-      box.capMat.color.setHex(isShutter ? 0x4b1d2c : isPistonHead ? 0x523640 : 0x475a70);
-      box.capMat.emissive.setHex(isShield ? DESIGN_TOKENS.safeZone : palette.lethalCore);
-      box.capMat.emissiveIntensity = isShutter || isPistonHead ? 0.46 : 0.26;
+      box.capMat.color.setHex(isShutter ? 0x2f1524 : isPistonHead ? 0x35222c : 0x213248);
+      box.capMat.emissive.setHex(isShield ? DESIGN_TOKENS.safeZone : palette.lethalRim);
+      box.capMat.emissiveIntensity = isShutter || isPistonHead ? 0.34 : 0.2;
       box.capMat.opacity = 0.96 * alpha;
 
       if (horiz) {
-        box.endCapA.position.set(-h.w / 2 + capThick / 2, 0, 0.8);
-        box.endCapB.position.set(h.w / 2 - capThick / 2, 0, 0.8);
-        box.endCapA.scale.set(capThick, h.h + 1.8, height3D + 2.2);
-        box.endCapB.scale.set(capThick, h.h + 1.8, height3D + 2.2);
+        box.endCapA.position.set(-h.w / 2 + capThick / 2, 0, 0.7);
+        box.endCapB.position.set(h.w / 2 - capThick / 2, 0, 0.7);
+        box.endCapA.scale.set(capThick, h.h + 1.4, height3D + 1.8);
+        box.endCapB.scale.set(capThick, h.h + 1.4, height3D + 1.8);
       } else {
-        box.endCapA.position.set(0, -h.h / 2 + capThick / 2, 0.8);
-        box.endCapB.position.set(0, h.h / 2 - capThick / 2, 0.8);
-        box.endCapA.scale.set(h.w + 1.8, capThick, height3D + 2.2);
-        box.endCapB.scale.set(h.w + 1.8, capThick, height3D + 2.2);
+        box.endCapA.position.set(0, -h.h / 2 + capThick / 2, 0.7);
+        box.endCapB.position.set(0, h.h / 2 - capThick / 2, 0.7);
+        box.endCapA.scale.set(h.w + 1.4, capThick, height3D + 1.8);
+        box.endCapB.scale.set(h.w + 1.4, capThick, height3D + 1.8);
       }
     }
   }
@@ -2570,12 +2745,13 @@ export class ArenaRenderer {
         : 1.0;
 
     this.shipMat.opacity = blinkAlpha;
+    // V11 기체 실루엣 보존: 스프라이트 자체는 <= 0.96으로 Bloom 번짐 0%, 순백 코어 & 별도 3D 오라만 HDR 발광!
     if (phaseFlashing) {
-      this.shipMat.color.setHex(0xd8b4fe).multiplyScalar(1.6);
+      this.shipMat.color.setHex(0xd8b4fe).multiplyScalar(1.35);
     } else if (skin.id !== 'default') {
-      this.shipMat.color.setHex(skin.primary).lerp(new THREE.Color(0xffffff), 0.55).multiplyScalar(1.15);
+      this.shipMat.color.setHex(skin.primary).lerp(new THREE.Color(0xffffff), 0.55).multiplyScalar(0.96);
     } else {
-      this.shipMat.color.setHex(0xffffff).multiplyScalar(1.15);
+      this.shipMat.color.setHex(0xffffff).multiplyScalar(0.96);
     }
 
     this.shipPlane.position.set(hullX - coreX, -(hullY - coreY), 12);

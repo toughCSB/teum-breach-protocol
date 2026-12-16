@@ -103,7 +103,7 @@ export const HangarModal: React.FC<HangarModalProps> = ({
           <div>
             <h2>기체 격납고</h2>
             <p className="modal-lead">
-              좌측 격리실에서 선택한 기체의 자동 능력을 실시간으로 확인할 수 있습니다.
+              실시간 격리실 시연에서 선택한 기체의 자동 능력을 바로 확인할 수 있습니다.
             </p>
           </div>
           <button type="button" className="metal-btn compact" onClick={onClose}>

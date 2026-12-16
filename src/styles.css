@@ -23,35 +23,36 @@
 }
 
 :root {
-  /* 「틈 : BREACH PROTOCOL」 V10 Vivid Neon-Kinetic AAA Arcade UI System */
-  --bg-void: #060b1f;
-  --surface-obsidian: rgba(8, 15, 38, 0.88);
-  --surface-deep: rgba(7, 14, 34, 0.94);
-  --surface-panel: rgba(12, 24, 56, 0.78);
-  --surface-elevated: rgba(20, 38, 82, 0.88);
-  --surface-metal: #14224a;
-  --facility-metal: #1f3366;
-  --steel-highlight: #6284c2;
+  /* 「틈 : BREACH PROTOCOL」 V11 Industrial Sci-Fi Survival Arcade 3단 루미넌스 시스템 */
+  --bg-void: #02040c;
+  --surface-obsidian: rgba(4, 9, 22, 0.88);
+  --surface-deep: rgba(5, 11, 24, 0.94);
+  --surface-panel: rgba(9, 20, 38, 0.78);
+  --surface-elevated: rgba(16, 36, 66, 0.88);
+  --surface-metal: #0f2238;
+  --facility-metal: #102a40;
+  --steel-highlight: #526b87;
 
-  --hairline: rgba(96, 178, 255, 0.22);
-  --hairline-strong: rgba(56, 198, 255, 0.42);
-  --hairline-bright: rgba(0, 240, 255, 0.78);
+  --hairline: rgba(99, 239, 255, 0.16);
+  --hairline-strong: rgba(0, 223, 255, 0.34);
+  --hairline-bright: rgba(0, 229, 255, 0.82);
 
-  --text-main: #f6faff;
-  --text-sub: #d2e4fa;
-  --text-muted: #8aa7cf;
+  --text-main: #f1fdff;
+  --text-sub: #c6dcf0;
+  --text-muted: #8195ae;
 
-  --player-core: #f6faff;
-  --player-energy: #00e5ff;
-  --player-energy-deep: #2563ff;
-  --safe-zone: #00f5c4;
-  --warn-amber: #ffb800;
-  --danger-red: #ff2a5f;
-  --special-violet: #b65cff;
-  --best-gold: #ffd84d;
+  --player-core: #f1ffff;
+  --player-energy: #00ddfd;
+  --player-energy-bright: #85f6ff;
+  --player-energy-deep: #0088cc;
+  --safe-zone: #30f5cf;
+  --warn-amber: #ffae38;
+  --danger-red: #ff315e;
+  --special-violet: #a66bff;
+  --best-gold: #ffd66b;
 
   --font-game: 'Paperlogy', 'Oxanium', 'Pretendard Variable', sans-serif;
-  --font-display: 'Oxanium', 'Orbitron', 'Paperlogy', sans-serif;
+  --font-display: 'Orbitron', 'Oxanium', 'Paperlogy', sans-serif;
   --font-sans: 'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', ui-monospace, monospace;
 }
@@ -67,16 +68,22 @@ body,
 #root {
   margin: 0;
   padding: 0;
+  position: fixed;
+  inset: 0;
   width: 100%;
   height: 100%;
   overflow: hidden;
+  overscroll-behavior: none;
   background: var(--bg-void);
   color: var(--text-main);
   font-family: var(--font-sans);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   touch-action: none;
 }
 
@@ -298,12 +305,12 @@ kbd {
   font-size: 0.74rem;
 }
 
-/* ======================== 2026 VIVID NEO-KINETIC AAA 「틈」 LOGO ======================== */
+/* ======================== V11 TITANIUM-CYAN BREACH 「틈」 LOGO ======================== */
 
 .teum-brand-lockup {
   display: flex;
   flex-direction: column;
-  gap: 0.7rem;
+  gap: 0.45rem;
   width: 100%;
 }
 
@@ -312,71 +319,99 @@ kbd {
   line-height: 0;
 }
 
+.teum-logo-stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+
 .teum-logo-art {
   display: block;
-  width: min(100%, 455px);
+  width: min(100%, 440px);
   height: auto;
   object-fit: contain;
   filter:
-    drop-shadow(0 0 28px rgba(0, 229, 255, 0.34))
-    drop-shadow(0 12px 32px rgba(4, 8, 24, 0.85));
+    drop-shadow(0 0 22px rgba(0, 223, 255, 0.28))
+    drop-shadow(0 14px 36px rgba(2, 4, 12, 0.92));
 }
 
 .teum-brand-lockup.is-hero .teum-logo-art {
-  width: min(100%, 495px);
+  width: min(100%, 490px);
+  max-height: 22vh;
+  width: auto;
+  max-width: min(100%, 490px);
 }
 
-@keyframes teum-logo-slash-in {
-  0% {
-    opacity: 0;
-    transform: translateX(-14px) scale(0.97);
-  }
+/* 균열 호흡 글로우 (4.8초 주기) & 9초 간격 단일 광점 스윕 (Astra 3-1 C) */
+@keyframes teum-rift-breathe {
+  0%,
   100% {
-    opacity: 1;
-    transform: translateX(0) scale(1);
+    filter:
+      drop-shadow(0 0 18px rgba(0, 223, 255, 0.24))
+      drop-shadow(0 14px 36px rgba(2, 4, 12, 0.92));
   }
+  50% {
+    filter:
+      drop-shadow(0 0 32px rgba(0, 229, 255, 0.46))
+      drop-shadow(0 14px 36px rgba(2, 4, 12, 0.92));
+  }
+}
+
+@keyframes teum-rift-glint {
+  0%,
+  88%,
+  100% {
+    opacity: 0;
+    transform: translate(-18%, -50%) scaleX(0.4);
+  }
+  92% {
+    opacity: 0.95;
+  }
+  96% {
+    opacity: 0;
+    transform: translate(310%, -50%) scaleX(1.3);
+  }
+}
+
+.teum-rift-pulse {
+  position: absolute;
+  left: 6%;
+  top: 50%;
+  width: 24%;
+  height: 3px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, #00e5ff 42%, #f1ffff 55%, transparent 100%);
+  box-shadow: 0 0 16px #00e5ff, 0 0 28px rgba(0, 229, 255, 0.6);
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .teum-logo-art {
-    animation: teum-logo-slash-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .teum-brand-lockup:not(.is-static) .teum-logo-art {
+    animation: teum-rift-breathe 4.8s ease-in-out infinite;
   }
-}
-
-.teum-tagline-row {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.teum-tagline-bar {
-  width: 28px;
-  height: 3px;
-  flex-shrink: 0;
-  background: linear-gradient(90deg, #ff2a5f 0%, #00e5ff 100%);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.7);
+  .teum-brand-lockup:not(.is-static) .teum-rift-pulse {
+    animation: teum-rift-glint 9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
 }
 
 .teum-tagline {
   margin: 0;
-  font-family: var(--font-game);
-  font-size: 0.88rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  color: rgba(226, 240, 255, 0.9);
+  padding-left: 0.15rem;
+  font-family: var(--font-sans);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: rgba(164, 181, 202, 0.88);
   word-break: keep-all;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 
 .teum-brand-lockup.is-compact .teum-logo-art {
-  width: 180px;
+  width: 172px;
 }
 
-.teum-brand-lockup.is-compact .teum-tagline-row {
-  display: none;
-}
-
-/* ======================== AAA ARENA-ANCHORED IN-GAME HUD ======================== */
+/* ======================== V11 ULTRA-SLIM FLOATING ARCADE HUD ======================== */
 
 .arena-hud-shell {
   position: absolute;
@@ -389,23 +424,17 @@ kbd {
   position: absolute;
   left: max(12px, var(--frame-left, 50%));
   width: min(calc(100dvw - 24px), max(500px, var(--frame-width, 540px)));
-  top: max(6px, calc(var(--frame-top, 74px) - 64px));
+  top: max(6px, calc(var(--frame-top, 68px) - 54px));
+  min-height: 44px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.65rem;
-  padding: 0.42rem 0.92rem 0.44rem;
+  gap: 0.6rem;
+  padding: 0.24rem 0.65rem;
   border-radius: 2px;
-  background: linear-gradient(
-    90deg,
-    rgba(6, 12, 26, 0.82) 0%,
-    rgba(8, 17, 36, 0.76) 50%,
-    rgba(6, 12, 26, 0.82) 100%
-  );
-  backdrop-filter: blur(12px) saturate(135%);
-  border: 1px solid rgba(148, 198, 255, 0.22);
-  border-top: 2px solid rgba(56, 189, 248, 0.82);
-  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), 0 0 22px rgba(56, 189, 248, 0.14);
+  background: rgba(3, 9, 22, 0.22);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(0, 223, 255, 0.18);
 }
 
 .breach-viewport:not([style*='--frame-left']) .arena-top-bar {
@@ -416,13 +445,13 @@ kbd {
 .hud-ship-strip {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   min-width: 0;
 }
 
 .hud-ship-thumb {
-  width: 24px;
-  height: 24px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
   object-fit: contain;
   transform: rotate(-90deg);
@@ -437,19 +466,20 @@ kbd {
 .hud-ship-line {
   display: flex;
   align-items: center;
-  gap: 0.36rem;
-  font-size: 0.8rem;
-  line-height: 1.15;
+  gap: 0.34rem;
+  font-size: 0.78rem;
+  line-height: 1.1;
 }
 
 .hud-ship-line strong {
   white-space: nowrap;
   font-weight: 700;
+  color: #f1fdff;
 }
 
 .hud-ship-sub {
-  font-size: 0.69rem;
-  color: var(--text-muted);
+  font-size: 0.67rem;
+  color: rgba(164, 181, 202, 0.86);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -463,53 +493,71 @@ kbd {
 }
 
 .hud-shield-pips i {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 1px;
-  background: rgba(245, 250, 255, 0.12);
-  border: 1px solid rgba(127, 151, 180, 0.45);
+  background: rgba(241, 253, 255, 0.12);
+  border: 1px solid rgba(129, 149, 174, 0.45);
 }
 
 .hud-shield-pips i.is-full {
   background: var(--player-energy);
-  border-color: #c2ebff;
-  box-shadow: 0 0 6px rgba(56, 189, 248, 0.65);
+  border-color: #f1ffff;
+  box-shadow: 0 0 7px rgba(0, 221, 253, 0.75);
 }
 
 .hud-prism-pips i {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   transform: rotate(45deg);
-  background: rgba(245, 250, 255, 0.12);
-  border: 1px solid rgba(127, 151, 180, 0.5);
+  background: rgba(241, 253, 255, 0.12);
+  border: 1px solid rgba(129, 149, 174, 0.5);
 }
 
 .hud-prism-pips i.is-full {
   background: var(--safe-zone);
   border-color: #ffffff;
-  box-shadow: 0 0 8px rgba(48, 245, 207, 0.75);
+  box-shadow: 0 0 8px rgba(48, 245, 207, 0.8);
 }
 
 .hud-prism-pips i.is-overdrive {
   background: var(--special-violet);
   border-color: #ffffff;
-  box-shadow: 0 0 10px rgba(172, 115, 255, 0.85);
+  box-shadow: 0 0 10px rgba(166, 107, 255, 0.9);
+}
+
+@keyframes hud-clock-pop {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 
 .hud-clock-cluster {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.16rem;
+  gap: 0.12rem;
 }
 
 .hud-main-clock {
-  font-size: clamp(1.4rem, 1.12rem + 1.02vw, 2.1rem);
-  font-weight: 700;
-  line-height: 0.94;
+  font-size: clamp(1.5rem, 1.24rem + 0.92vw, 2.02rem);
+  font-weight: 800;
+  line-height: 0.92;
   letter-spacing: 0.04em;
-  color: #ffffff;
-  text-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
+  color: #f2fbff;
+  text-shadow: 0 0 18px rgba(0, 223, 255, 0.42);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hud-clock-cluster.is-milestone-pop .hud-main-clock {
+    animation: hud-clock-pop 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 .hud-clock-cluster.is-approaching-pb .hud-main-clock {
@@ -518,25 +566,24 @@ kbd {
 
 .hud-clock-cluster.is-beating-pb .hud-main-clock {
   color: var(--best-gold);
-  text-shadow: 0 0 18px rgba(255, 214, 107, 0.55);
+  text-shadow: 0 0 18px rgba(255, 214, 107, 0.58);
 }
 
 .hud-pb-inline {
   display: flex;
   align-items: center;
-  gap: 0.42rem;
+  gap: 0.38rem;
 }
 
 .hud-pb-label {
-  font-size: 0.66rem;
-  color: var(--text-muted);
+  font-size: 0.64rem;
+  color: rgba(164, 181, 202, 0.84);
 }
 
 .pb-progress-rail {
-  width: 68px;
-  height: 3px;
-  border-radius: 1px;
-  background: rgba(245, 250, 255, 0.14);
+  width: 62px;
+  height: 2px;
+  background: rgba(241, 253, 255, 0.14);
   overflow: hidden;
 }
 
@@ -554,7 +601,7 @@ kbd {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.55rem;
+  gap: 0.48rem;
   min-width: 0;
 }
 
@@ -566,17 +613,17 @@ kbd {
 }
 
 .hud-sector-name {
-  font-size: 0.66rem;
+  font-size: 0.65rem;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.1;
   white-space: nowrap;
-  filter: brightness(1.18);
+  filter: brightness(1.15);
 }
 
 .hud-trap-chip strong {
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  color: var(--text-main);
+  color: #f1fdff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -585,6 +632,10 @@ kbd {
 
 .hud-pause-btn {
   pointer-events: auto;
+  padding: 0.28rem 0.62rem;
+  font-size: 0.72rem;
+  background: rgba(4, 11, 24, 0.45);
+  border-color: rgba(0, 223, 255, 0.24);
 }
 
 .hud-status-strip {
@@ -678,12 +729,34 @@ kbd {
   transform: translateX(-50%);
   top: min(calc(100dvh - 54px), calc(var(--frame-bottom-y, 540px) + 12px));
   padding: 0.52rem 1.2rem;
-  border-radius: 2px;
-  background: rgba(6, 11, 22, 0.92);
-  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 4px;
+  background: rgba(6, 11, 22, 0.88);
+  border: 1px solid rgba(0, 223, 255, 0.36);
   backdrop-filter: blur(10px);
   max-width: 92dvw;
   text-align: center;
+}
+
+.ready-prompt-dock.is-thumb-pad {
+  top: calc(var(--frame-bottom-y, 560px) + 14px);
+  bottom: max(14px, env(safe-area-inset-bottom));
+  width: min(calc(100dvw - 24px), var(--frame-width, 360px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32rem;
+  border-style: dashed;
+  border-color: rgba(0, 223, 255, 0.38);
+  background: rgba(4, 10, 24, 0.42);
+  border-radius: 14px;
+}
+
+.thumb-pad-icon {
+  font-size: 1.15rem;
+  line-height: 1;
+  color: var(--player-energy);
+  opacity: 0.9;
 }
 
 .ready-prompt-dock p {
@@ -693,742 +766,712 @@ kbd {
   color: var(--text-main);
 }
 
-/* ======================== V10 VIVID NEON-KINETIC AAA GAME TITLE & LOBBY ======================== */
+/* ======================== V12 MOBILE-FIRST AAA GAME MAIN LOBBY ======================== */
 
-.title-overlay {
-  --active-chassis: #00e5ff;
+.mobile-lobby-overlay {
+  --active-chassis: #00ddfd;
   position: absolute;
   inset: 0;
   z-index: 10;
+  display: flex;
+  justify-content: center;
   pointer-events: none;
-  /* 칙칙한 검정 대신 리치 코발트-인디고 + 선택 기체 광원 대기 그라데이션! */
   background:
     radial-gradient(
-      ellipse 44% 58% at 14% 58%,
-      color-mix(in srgb, var(--active-chassis) 18%, transparent) 0%,
-      transparent 72%
-    ),
-    linear-gradient(
-      96deg,
-      rgba(6, 12, 34, 0.9) 0%,
-      rgba(8, 16, 44, 0.72) 28%,
-      rgba(8, 16, 44, 0.22) 47%,
-      rgba(8, 16, 44, 0) 60%
+      circle at 50% 47%,
+      color-mix(in srgb, var(--active-chassis) 14%, transparent) 0%,
+      transparent 44%
     ),
     linear-gradient(
       180deg,
-      rgba(5, 11, 30, 0.76) 0%,
-      rgba(5, 11, 30, 0) 14%
+      rgba(2, 4, 12, 0.72) 0%,
+      rgba(2, 4, 12, 0.08) 24%,
+      rgba(2, 4, 12, 0.04) 56%,
+      rgba(2, 4, 12, 0.86) 84%,
+      rgba(2, 4, 12, 0.97) 100%
     );
 }
 
-/* 상단 비비드 글로벌 게임 헤더 (60px, 45도 컷팅 + 시안-크림슨 스펙트럼 보더) */
-.title-topbar {
+.mobile-lobby-shell {
   pointer-events: auto;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 60px;
-  padding: 0 clamp(24px, 3.8vw, 60px);
+  width: min(100%, 490px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: max(12px, env(safe-area-inset-top));
+}
+
+/* 1. 최상단 슬림 모바일 게임 상태 바 (BEST 트로피 + 44px 사운드/설정 원형 버튼) */
+.lobby-status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.2rem;
-  background: linear-gradient(180deg, rgba(8, 16, 42, 0.86) 0%, rgba(6, 12, 32, 0.68) 100%);
-  backdrop-filter: blur(14px);
-}
-
-.title-topbar::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 1px;
-  background: linear-gradient(
-    90deg,
-    rgba(0, 229, 255, 0.65) 0%,
-    rgba(255, 42, 95, 0.55) 36%,
-    rgba(0, 229, 255, 0.25) 72%,
-    rgba(255, 216, 77, 0.45) 100%
-  );
-}
-
-.topbar-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.58rem;
+  padding: 0 16px;
+  gap: 0.75rem;
   flex-shrink: 0;
 }
 
-.topbar-mark {
-  width: 26px;
-  height: 26px;
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
-  background: linear-gradient(135deg, #00e5ff 0%, #2563ff 55%, #ff2a5f 100%);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
-}
-
-.topbar-mark-slit {
-  width: 15px;
-  height: 3px;
-  background: #ffffff;
-  transform: rotate(-18deg);
-}
-
-.topbar-brand {
-  font-family: var(--font-game);
-  font-size: 1.08rem;
-  font-weight: 800;
-  color: #ffffff;
-  letter-spacing: 0.02em;
-}
-
-.topbar-code {
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  color: #00e5ff;
-  padding-left: 0.45rem;
-  border-left: 1px solid rgba(0, 229, 255, 0.35);
-}
-
-.topbar-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-  height: 100%;
-}
-
-.topbar-nav-item {
-  position: relative;
-  height: 100%;
-  padding: 0 1.1rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.48rem;
-  border: none;
-  background: transparent;
-  color: rgba(206, 224, 248, 0.78);
-  font-family: var(--font-game);
-  font-size: 0.94rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: color 0.15s ease, background 0.15s ease;
-}
-
-.topbar-nav-item::after {
-  content: '';
-  position: absolute;
-  left: 0.6rem;
-  right: 0.6rem;
-  bottom: 0;
-  height: 3px;
-  background: linear-gradient(90deg, #ff2a5f 0%, #00e5ff 100%);
-  transform: scaleX(0);
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.topbar-nav-item:hover {
-  color: #ffffff;
-  background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.12) 100%);
-}
-
-.topbar-nav-item:hover::after {
-  transform: scaleX(0.65);
-}
-
-.topbar-nav-item.is-active {
-  color: #ffffff;
-  background: linear-gradient(180deg, transparent 0%, rgba(0, 229, 255, 0.16) 100%);
-}
-
-.topbar-nav-item.is-active::after {
-  transform: scaleX(1);
-  box-shadow: 0 0 12px rgba(0, 229, 255, 0.85);
-}
-
-.topbar-count {
-  padding: 0.12rem 0.42rem;
-  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
-  background: rgba(0, 229, 255, 0.18);
-  font-size: 0.68rem;
-  font-weight: 800;
-  color: #80f4ff;
-}
-
-.topbar-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  flex-shrink: 0;
-}
-
-.topbar-best {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.48rem;
-  padding: 0.28rem 0.72rem;
-  clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%);
-  background: linear-gradient(90deg, rgba(255, 216, 77, 0.16) 0%, rgba(255, 168, 0, 0.08) 100%);
-  border-left: 2px solid var(--best-gold);
-  white-space: nowrap;
-}
-
-.topbar-best-label {
-  font-family: var(--font-display);
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  color: rgba(255, 216, 77, 0.85);
-}
-
-.topbar-best strong {
-  font-size: 0.98rem;
-  font-weight: 800;
-  color: var(--best-gold);
-  text-shadow: 0 0 14px rgba(255, 216, 77, 0.45);
-}
-
-.topbar-icon-btn {
-  width: 34px;
-  height: 34px;
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
-  border: none;
-  background: rgba(30, 56, 114, 0.62);
-  color: #7eeeff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.topbar-icon-btn svg {
-  width: 16px;
-  height: 16px;
-}
-
-.topbar-icon-btn:hover {
-  background: rgba(0, 229, 255, 0.28);
-  color: #ffffff;
-}
-
-.topbar-icon-btn.is-muted {
-  background: rgba(255, 42, 95, 0.22);
-  color: #ff6b90;
-}
-
-.topbar-settings-btn {
-  height: 34px;
-  padding: 0 0.85rem;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 8px 100%, 0 calc(100% - 8px));
-  border: none;
-  background: rgba(30, 56, 114, 0.65);
-  color: #eef6ff;
+.lobby-best-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.42rem;
-  font-family: var(--font-game);
-  font-size: 0.82rem;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
+  min-height: 40px;
+  padding: 0.25rem 0.82rem;
+  border-radius: 999px;
+  background: rgba(6, 13, 28, 0.68);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 214, 107, 0.34);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
 }
 
-.topbar-settings-btn svg {
+.lobby-trophy-ic {
   width: 15px;
   height: 15px;
-  color: #00e5ff;
-}
-
-.topbar-settings-btn:hover {
-  background: linear-gradient(90deg, rgba(0, 229, 255, 0.34), rgba(37, 99, 255, 0.45));
-  color: #ffffff;
-}
-
-/* 좌측 비비드 AAA 커맨드 존 (둥근 SaaS 카드 0%!) */
-.title-hero-column {
-  pointer-events: auto;
-  position: absolute;
-  left: clamp(32px, 4.6vw, 82px);
-  top: 74px;
-  bottom: 32px;
-  width: min(492px, 38dvw);
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: clamp(1.35rem, 3vh, 2.2rem);
-}
-
-.title-brand-block {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.8rem;
-}
-
-.title-command-dock {
-  display: flex;
-  flex-direction: column;
-  gap: 1.05rem;
-}
-
-/* 1단계: 45도 컷팅 비비드 모드 탭 (둥근 회색 트랙 완전 철거!) */
-.modern-mode-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.6rem;
-}
-
-.modern-mode-bar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
-  width: 100%;
-}
-
-.modern-mode-pill {
-  position: relative;
-  padding: 0.62rem 0.65rem;
-  border: none;
-  border-bottom: 2px solid rgba(96, 178, 255, 0.28);
-  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%);
-  background: linear-gradient(180deg, rgba(16, 32, 74, 0.72) 0%, rgba(9, 18, 46, 0.84) 100%);
-  color: rgba(196, 218, 248, 0.82);
-  font-family: var(--font-game);
-  font-size: 0.86rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
-}
-
-.modern-mode-pill:hover {
-  color: #ffffff;
-  background: linear-gradient(180deg, rgba(28, 56, 122, 0.86) 0%, rgba(14, 28, 68, 0.92) 100%);
-  border-bottom-color: #00e5ff;
-}
-
-.modern-mode-pill.is-active {
-  background: linear-gradient(120deg, rgba(0, 229, 255, 0.28) 0%, rgba(37, 99, 255, 0.46) 100%);
-  color: #ffffff;
-  border-bottom: 3px solid #00e5ff;
-  box-shadow: 0 8px 24px rgba(0, 229, 255, 0.22);
-}
-
-/* 2단계: 기체 고유 네온 컬러 오픈 쇼케이스 + 5종 컬러 챔퍼 로스터 (박스 안 박스 0%!) */
-.modern-ship-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.72rem;
-}
-
-.ship-panel-head {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 0.95rem;
-  padding: 0.88rem 1rem 0.88rem 1.05rem;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-  background: linear-gradient(
-    98deg,
-    color-mix(in srgb, var(--active-chassis) 24%, rgba(12, 24, 58, 0.92)) 0%,
-    rgba(10, 20, 48, 0.86) 58%,
-    rgba(8, 16, 40, 0.72) 100%
-  );
-  border-left: 4px solid var(--active-chassis);
-  box-shadow:
-    0 12px 32px rgba(3, 8, 26, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
-}
-
-.ship-panel-avatar {
-  width: 62px;
-  height: 62px;
-  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
-  flex-shrink: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: radial-gradient(
-    circle at 50% 48%,
-    color-mix(in srgb, var(--ship-color, #00e5ff) 42%, rgba(14, 28, 66, 0.95)) 0%,
-    rgba(7, 13, 34, 0.96) 80%
-  );
-}
-
-.ship-panel-avatar img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  transform: rotate(-90deg);
-  filter: drop-shadow(0 0 12px color-mix(in srgb, var(--ship-color, #00e5ff) 75%, transparent));
-}
-
-.ship-panel-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.28rem;
-}
-
-.ship-panel-title-row {
-  display: flex;
-  align-items: center;
-  gap: 0.52rem;
-}
-
-.ship-panel-title-row strong {
-  font-family: var(--font-game);
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #ffffff;
-}
-
-.ship-role-chip {
-  padding: 0.16rem 0.52rem;
-  clip-path: polygon(5px 0, 100% 0, calc(100% - 5px) 100%, 0 100%);
-  background: color-mix(in srgb, var(--ship-color, #00e5ff) 24%, rgba(8, 16, 38, 0.9));
-  color: color-mix(in srgb, var(--ship-color, #00e5ff) 72%, #ffffff);
-  font-family: var(--font-game);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.ship-panel-desc {
-  margin: 0;
-  font-size: 0.78rem;
-  color: rgba(214, 232, 255, 0.88);
-  line-height: 1.42;
-  word-break: keep-all;
-}
-
-.ship-detail-link {
-  padding: 0.42rem 0.72rem;
-  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
-  border: none;
-  background: rgba(0, 229, 255, 0.16);
-  color: #9ff5ff;
-  font-family: var(--font-game);
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
-}
-
-.ship-detail-link:hover {
-  background: #00e5ff;
-  color: #050a1e;
-  transform: translateX(2px);
-}
-
-.modern-ship-strip {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.42rem;
-}
-
-.modern-ship-chip {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.28rem;
-  padding: 0.56rem 0.2rem 0.48rem;
-  border: none;
-  border-top: 2px solid color-mix(in srgb, var(--ship-color, #00e5ff) 40%, transparent);
-  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%);
-  background: linear-gradient(180deg, rgba(16, 32, 74, 0.74) 0%, rgba(8, 16, 40, 0.88) 100%);
-  color: rgba(202, 222, 248, 0.82);
-  font-family: var(--font-game);
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.14s ease, box-shadow 0.16s ease;
-}
-
-.modern-ship-chip:hover {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ship-color, #00e5ff) 24%, rgba(20, 40, 88, 0.9)) 0%,
-    rgba(10, 20, 48, 0.94) 100%
-  );
-  border-top-color: var(--ship-color, #00e5ff);
-  color: #ffffff;
-  transform: translateY(-2px);
-}
-
-.modern-ship-chip.is-active {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ship-color, #00e5ff) 38%, rgba(16, 32, 74, 0.95)) 0%,
-    rgba(10, 20, 50, 0.96) 100%
-  );
-  border-top: 3px solid var(--ship-color, #00e5ff);
-  color: #ffffff;
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--ship-color, #00e5ff) 30%, transparent);
-}
-
-.modern-ship-thumb {
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-  transform: rotate(-90deg);
-  transition: transform 0.15s ease, filter 0.15s ease;
-}
-
-.modern-ship-chip.is-active .modern-ship-thumb {
-  transform: rotate(-90deg) scale(1.14);
-  filter: drop-shadow(0 0 10px var(--ship-color, #00e5ff));
-}
-
-/* 3단계: 비비드 핫 크림슨-코랄 45도 컷팅 AAA 출격 버튼 (VALORANT × Cyberpunk 시그니처!) */
-.modern-play-cta {
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  padding: 1.12rem 1.4rem 1.12rem 1.75rem;
-  border: none;
-  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
-  background: linear-gradient(104deg, #ff2a5f 0%, #ff4655 54%, #ff6b2b 100%);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  cursor: pointer;
-  box-shadow:
-    0 18px 42px rgba(255, 42, 95, 0.45),
-    0 0 28px rgba(255, 70, 85, 0.28),
-    inset 0 2px 0 rgba(255, 255, 255, 0.42);
-  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.18s ease;
-}
-
-.play-cta-slash {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 8px;
-  background: linear-gradient(180deg, #00f0ff 0%, #ffffff 55%, #00f5c4 100%);
-  box-shadow: 0 0 18px #00f0ff;
-}
-
-.modern-play-cta::before {
-  content: '';
-  position: absolute;
-  top: -30%;
-  left: -45%;
-  width: 38%;
-  height: 160%;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.46), transparent);
-  transform: skewX(-22deg);
-  transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.modern-play-cta:hover::before {
-  left: 125%;
-}
-
-.modern-play-cta:hover {
-  filter: brightness(1.09);
-  transform: translateY(-2px);
-  box-shadow:
-    0 22px 52px rgba(255, 42, 95, 0.6),
-    0 0 36px rgba(0, 229, 255, 0.26),
-    inset 0 2px 0 rgba(255, 255, 255, 0.6);
-}
-
-.modern-play-cta:active {
-  transform: translateY(0);
-}
-
-.play-cta-copy {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.16rem;
-}
-
-.play-cta-copy strong {
-  font-family: var(--font-game);
-  font-size: 1.54rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  line-height: 1.06;
-  color: #ffffff;
-  text-shadow: 0 2px 14px rgba(80, 0, 24, 0.45);
-}
-
-.play-cta-copy small {
-  font-family: var(--font-game);
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: rgba(255, 238, 242, 0.92);
-  letter-spacing: 0.02em;
-}
-
-.play-cta-cue {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.58rem;
-  color: #ffffff;
-}
-
-.play-cta-cue kbd {
-  padding: 0.24rem 0.54rem;
-  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
-  border: none;
-  background: rgba(8, 12, 30, 0.42);
-  color: #ffffff;
-  font-family: var(--font-display);
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-}
-
-.play-cta-cue svg {
-  width: 22px;
-  height: 18px;
-  color: #ffffff;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.6));
-  transition: transform 0.16s ease;
-}
-
-.modern-play-cta:hover .play-cta-cue svg {
-  transform: translateX(4px);
-}
-
-/* 우측 하단 실시간 시연 배지 */
-.title-live-caption {
-  position: absolute;
-  right: clamp(24px, 3.6vw, 52px);
-  bottom: 20px;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.38rem 0.85rem;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
-  background: rgba(8, 16, 42, 0.82);
-  backdrop-filter: blur(12px);
-  border-left: 2px solid #00f5c4;
-  font-family: var(--font-game);
-  font-size: 0.76rem;
-  font-weight: 700;
-  color: #dff2ff;
-}
-
-.live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--safe-zone);
-  box-shadow: 0 0 10px var(--safe-zone);
-}
-
-/* 세로형/모바일 보조 컨트롤 */
-.title-best-block {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  line-height: 1.05;
+  color: var(--best-gold);
   flex-shrink: 0;
 }
 
-.title-best-block span {
+.lobby-best-tag {
   font-family: var(--font-display);
   font-size: 0.62rem;
   font-weight: 800;
-  letter-spacing: 0.1em;
-  color: rgba(255, 216, 77, 0.8);
+  letter-spacing: 0.12em;
+  color: rgba(255, 214, 107, 0.82);
 }
 
-.title-best-block strong {
-  font-size: 1rem;
+.lobby-best-pill strong {
+  font-size: 0.9rem;
   font-weight: 800;
   color: var(--best-gold);
+  text-shadow: 0 0 12px rgba(255, 214, 107, 0.38);
 }
 
-.portrait-top-utils {
-  display: flex;
+.lobby-top-actions {
+  display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  flex-shrink: 0;
+  gap: 0.5rem;
 }
 
-.util-icon-btn {
-  width: 36px;
-  height: 36px;
+.lobby-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 220, 240, 0.22);
+  background: rgba(6, 13, 28, 0.68);
+  backdrop-filter: blur(12px);
+  color: #dbeeff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.lobby-circle-btn svg {
+  width: 19px;
+  height: 19px;
+}
+
+.lobby-circle-btn:hover {
+  border-color: var(--active-chassis);
+  color: #ffffff;
+  background: rgba(12, 26, 54, 0.86);
+}
+
+.lobby-circle-btn:active {
+  transform: scale(0.93);
+}
+
+.lobby-circle-btn.is-muted {
+  color: #ff6b8b;
+  border-color: rgba(255, 49, 94, 0.45);
+}
+
+/* 2. 상단 포스터형 중앙 타이틀 로고 */
+.lobby-title-header {
+  display: flex;
+  justify-content: center;
+  padding: clamp(6px, 1.4vh, 18px) 24px 0;
+  flex-shrink: 0;
+}
+
+.lobby-title-header .teum-brand-lockup {
+  align-items: center;
+  gap: 0.32rem;
+}
+
+.lobby-title-header .teum-logo-art {
+  width: auto;
+  max-width: min(82vw, 370px);
+  max-height: clamp(86px, 15.5vh, 148px);
+}
+
+.lobby-title-header .teum-tagline {
+  display: none;
+}
+
+/* 3. 중앙 히어로 기체 3D 에너지 포털 스와이프 쇼케이스 */
+.lobby-hero-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.45rem, 1.6vh, 1rem);
+  padding: 0 10px;
+  touch-action: pan-y;
+}
+
+.hero-carousel-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.hero-arrow-btn {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid rgba(198, 220, 240, 0.18);
+  background: rgba(4, 10, 24, 0.48);
+  backdrop-filter: blur(8px);
+  color: rgba(226, 242, 255, 0.86);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.16s ease, color 0.16s ease, background 0.16s ease;
+}
+
+.hero-arrow-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.hero-arrow-btn:hover {
+  border-color: var(--active-chassis);
+  color: #ffffff;
+  background: rgba(0, 221, 253, 0.14);
+}
+
+.hero-arrow-btn:active {
+  transform: scale(0.92);
+}
+
+.hero-portal-focal {
+  position: relative;
+  width: clamp(168px, 44vw, 232px);
+  height: clamp(168px, 44vw, 232px);
+  max-height: 30dvh;
+  max-width: 30dvh;
+  padding: 0;
   border: none;
-  background: rgba(18, 36, 82, 0.82);
-  color: #7eeeff;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
 }
 
-.util-icon-btn.is-muted {
-  color: #ff6b90;
+.hero-orbit-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
 }
 
-.util-icon-btn svg {
-  width: 17px;
-  height: 17px;
+.hero-orbit-ring.is-outer {
+  border: 1.5px dashed color-mix(in srgb, var(--active-chassis) 52%, transparent);
+  box-shadow: 0 0 28px color-mix(in srgb, var(--active-chassis) 24%, transparent);
 }
 
-.portrait-bottom-nav {
+.hero-orbit-ring.is-inner {
+  inset: 14px;
+  border: 1px solid color-mix(in srgb, var(--active-chassis) 68%, #ffffff);
+  opacity: 0.55;
+}
+
+.hero-core-aura {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at 50% 50%,
+    color-mix(in srgb, var(--active-chassis) 38%, rgba(255, 255, 255, 0.25)) 0%,
+    color-mix(in srgb, var(--active-chassis) 14%, transparent) 48%,
+    transparent 74%
+  );
+}
+
+@keyframes hero-ship-hover {
+  0%,
+  100% {
+    transform: rotate(-90deg) translateX(0px);
+  }
+  50% {
+    transform: rotate(-90deg) translateX(7px);
+  }
+}
+
+@keyframes hero-ring-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hero-ship-enter-left {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) translateY(28px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-90deg) translateY(0) scale(1);
+  }
+}
+
+@keyframes hero-ship-enter-right {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) translateY(-28px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-90deg) translateY(0) scale(1);
+  }
+}
+
+.hero-ship-figure {
+  position: relative;
+  z-index: 2;
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+  transform: rotate(-90deg);
+  filter:
+    drop-shadow(0 0 22px color-mix(in srgb, var(--active-chassis) 72%, transparent))
+    drop-shadow(0 18px 26px rgba(0, 0, 0, 0.72));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-orbit-ring.is-outer {
+    animation: hero-ring-spin 22s linear infinite;
+  }
+  .hero-orbit-ring.is-inner {
+    animation: hero-ring-spin 14s linear infinite reverse;
+  }
+  .hero-ship-figure {
+    animation: hero-ship-hover 3.2s ease-in-out infinite;
+  }
+  .hero-ship-figure.swipe-left {
+    animation:
+      hero-ship-enter-left 0.24s cubic-bezier(0.22, 1, 0.36, 1) both,
+      hero-ship-hover 3.2s ease-in-out 0.24s infinite;
+  }
+  .hero-ship-figure.swipe-right {
+    animation:
+      hero-ship-enter-right 0.24s cubic-bezier(0.22, 1, 0.36, 1) both,
+      hero-ship-hover 3.2s ease-in-out 0.24s infinite;
+  }
+}
+
+.hero-ship-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.34rem;
+  padding: 0 18px;
+}
+
+.hero-ship-headline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.hero-ship-headline strong {
+  font-family: var(--font-game);
+  font-size: 1.38rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
+}
+
+.hero-ability-pill {
+  padding: 0.18rem 0.62rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--active-chassis) 65%, transparent);
+  background: color-mix(in srgb, var(--active-chassis) 18%, rgba(4, 10, 24, 0.82));
+  color: color-mix(in srgb, var(--active-chassis) 65%, #ffffff);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.hero-ship-summary {
+  margin: 0;
+  max-width: 340px;
+  font-size: 0.8rem;
+  line-height: 1.38;
+  color: rgba(198, 220, 240, 0.82);
+  word-break: keep-all;
+}
+
+.hero-dots-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.2rem;
+}
+
+.hero-dot-btn {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(198, 220, 240, 0.28);
+  cursor: pointer;
+  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hero-dot-btn.is-active {
+  width: 28px;
+  background: var(--dot-color, #00ddfd);
+  box-shadow: 0 0 12px var(--dot-color, #00ddfd);
+}
+
+/* 4. 하단 엄지 존 (모드 세그먼트 + 거대 입체 출격 PLAY 버튼) */
+.lobby-thumb-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  padding: 0 18px 14px;
+  flex-shrink: 0;
+}
+
+.lobby-mode-switch {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.42rem;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(6, 14, 30, 0.78);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(198, 220, 240, 0.14);
 }
 
-.portrait-nav-btn {
-  padding: 0.56rem 0.4rem;
-  clip-path: polygon(0 0, calc(100% - 8px) 0, 100% 8px, 100% 100%, 0 100%);
+.lobby-mode-seg {
+  min-height: 40px;
+  padding: 0.4rem 0.35rem;
   border: none;
-  border-bottom: 2px solid rgba(0, 229, 255, 0.35);
-  background: rgba(16, 32, 74, 0.82);
-  color: #e6f3ff;
-  font-family: var(--font-game);
-  font-size: 0.78rem;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(164, 181, 202, 0.85);
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.14s ease, color 0.14s ease;
+  transition: background 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.portrait-nav-btn:hover {
-  background: rgba(0, 229, 255, 0.25);
+.lobby-mode-seg:hover {
   color: #ffffff;
 }
 
-@media (max-width: 1120px) {
-  .topbar-nav-item {
-    padding: 0 0.72rem;
-    font-size: 0.84rem;
+.lobby-mode-seg.is-active {
+  background: color-mix(in srgb, var(--active-chassis) 22%, rgba(16, 36, 66, 0.94));
+  color: #ffffff;
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--active-chassis) 62%, transparent),
+    0 4px 14px rgba(0, 0, 0, 0.35);
+}
+
+.lobby-play-cta {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 66px;
+  padding: 0.78rem 1.3rem;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(
+    108deg,
+    color-mix(in srgb, var(--active-chassis) 76%, #ffffff 32%) 0%,
+    var(--active-chassis) 52%,
+    color-mix(in srgb, var(--active-chassis) 78%, #0c1f33 22%) 100%
+  );
+  color: #02131c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  cursor: pointer;
+  box-shadow:
+    0 14px 36px color-mix(in srgb, var(--active-chassis) 44%, rgba(0, 221, 253, 0.28)),
+    inset 0 2px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -3px 0 rgba(2, 19, 28, 0.28);
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.16s ease, box-shadow 0.18s ease;
+}
+
+.lobby-play-cta:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+  box-shadow:
+    0 18px 46px color-mix(in srgb, var(--active-chassis) 55%, rgba(0, 229, 255, 0.45)),
+    inset 0 2px 0 rgba(255, 255, 255, 0.75);
+}
+
+.lobby-play-cta:active {
+  transform: scale(0.97);
+}
+
+.lobby-play-glow {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, transparent 20%, rgba(255, 255, 255, 0.34) 50%, transparent 80%);
+  transform: translateX(-100%);
+  pointer-events: none;
+}
+
+@keyframes lobby-cta-sheen {
+  0%,
+  72% {
+    transform: translateX(-100%);
   }
-  .topbar-best {
-    display: none;
+  100% {
+    transform: translateX(120%);
   }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lobby-play-glow {
+    animation: lobby-cta-sheen 4.2s ease-in-out infinite;
+  }
+}
+
+.lobby-play-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(2, 19, 28, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.lobby-play-icon svg {
+  width: 18px;
+  height: 18px;
+  margin-left: 2px;
+}
+
+.lobby-play-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.1;
+}
+
+.lobby-play-copy strong {
+  font-family: var(--font-game);
+  font-size: 1.44rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #02131c;
+}
+
+.lobby-play-copy small {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: rgba(2, 19, 28, 0.74);
+  margin-top: 2px;
+}
+
+.lobby-play-kbd {
+  margin-left: auto;
+  border-color: rgba(2, 19, 28, 0.28);
+  background: rgba(2, 19, 28, 0.12);
+  color: #02131c;
+}
+
+/* 5. 네이티브 모바일 게임 하단 4탭 네비게이션 바 */
+.lobby-bottom-bar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px 8px max(8px, env(safe-area-inset-bottom));
+  background: rgba(4, 9, 22, 0.88);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(0, 223, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.lobby-tab-btn {
+  position: relative;
+  min-height: 56px;
+  padding: 0.56rem 0.2rem 0.34rem;
+  border: none;
+  background: transparent;
+  color: #8195ae;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.12s ease;
+}
+
+.lobby-tab-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.lobby-tab-btn:hover {
+  color: #d8eeff;
+}
+
+.lobby-tab-btn:active {
+  transform: scale(0.94);
+}
+
+.lobby-tab-btn.is-active {
+  color: var(--active-chassis);
+}
+
+.lobby-tab-btn.is-active::before {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 22%;
+  right: 22%;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--active-chassis);
+  box-shadow: 0 0 12px var(--active-chassis);
+}
+
+.lobby-tab-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  padding: 0.06rem 0.32rem;
+  border-radius: 999px;
+  background: rgba(4, 14, 30, 0.94);
+  border: 1px solid rgba(0, 221, 253, 0.44);
+  color: #a6f7ff;
+  font-size: 0.54rem;
+  font-weight: 800;
+  line-height: 1.1;
+  pointer-events: none;
+}
+
+/* 데스크톱 넓은 화면: 중앙 모바일-퍼스트 시네마틱 프레임에 미세 글래스 필러 강조 */
+@media (min-width: 721px) {
+  .mobile-lobby-shell {
+    padding-top: 22px;
+  }
+  .lobby-bottom-bar {
+    margin: 0 18px 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(0, 223, 255, 0.2);
+    padding: 4px 8px;
+  }
+}
+
+/* 대화면 세로형(예: 1050x2076 태블릿/세로 브라우저): 로비 요소를 비례 스케일 업 */
+@media (min-width: 721px) and (max-aspect-ratio: 4/5) {
+  .mobile-lobby-shell {
+    width: min(90vw, 680px);
+    padding-top: 34px;
+  }
+  .lobby-status-bar {
+    padding: 0 24px;
+  }
+  .lobby-best-pill {
+    min-height: 48px;
+    padding: 0.35rem 1.05rem;
+  }
+  .lobby-best-pill strong {
+    font-size: 1.12rem;
+  }
+  .lobby-circle-btn {
+    width: 52px;
+    height: 52px;
+  }
+  .lobby-title-header .teum-logo-art {
+    max-width: min(76vw, 520px);
+    max-height: 215px;
+  }
+  .hero-portal-focal {
+    width: clamp(240px, 34vw, 310px);
+    height: clamp(240px, 34vw, 310px);
+    max-width: none;
+    max-height: none;
+  }
+  .hero-arrow-btn {
+    width: 56px;
+    height: 56px;
+  }
+  .hero-ship-headline strong {
+    font-size: 1.85rem;
+  }
+  .hero-ability-pill {
+    font-size: 0.88rem;
+    padding: 0.22rem 0.78rem;
+  }
+  .hero-ship-summary {
+    max-width: 480px;
+    font-size: 0.98rem;
+  }
+  .lobby-thumb-zone {
+    padding: 0 24px 18px;
+    gap: 0.95rem;
+  }
+  .lobby-mode-seg {
+    min-height: 50px;
+    font-size: 0.98rem;
+  }
+  .lobby-play-cta {
+    min-height: 80px;
+    border-radius: 18px;
+  }
+  .lobby-play-copy strong {
+    font-size: 1.72rem;
+  }
+  .lobby-play-copy small {
+    font-size: 0.9rem;
+  }
+  .lobby-bottom-bar {
+    margin: 0 24px 28px;
+  }
+  .lobby-tab-btn {
+    min-height: 66px;
+    font-size: 0.86rem;
+  }
+  .lobby-tab-btn svg {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+/* 함정 도감 모바일 전용 컨트롤 (데스크톱 숨김) */
+.codex-mobile-switcher,
+.codex-mobile-back {
+  display: none;
 }
 
 /* ======================== RESULT & PAUSE OVERLAY ======================== */
@@ -3272,6 +3315,7 @@ kbd {
   gap: 0.45rem;
   font-size: 0.78rem;
   color: var(--text-sub);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -3333,77 +3377,19 @@ kbd {
   color: var(--text-sub);
 }
 
-/* ======================== RESPONSIVE BREAKPOINTS (6개 타깃 해상도) ======================== */
+/* ======================== RESPONSIVE & MOBILE OPTIMIZATION ======================== */
 
-/* 세로형(1050x2076) & 모바일(390x844): 상단 신형 로고 + 중앙 3D 챔버 + 하단 비비드 게임 독 */
-.breach-viewport.is-portrait .title-overlay {
-  background: linear-gradient(
-    180deg,
-    rgba(6, 12, 34, 0.84) 0%,
-    rgba(6, 12, 34, 0) 18%,
-    rgba(6, 12, 34, 0) 64%,
-    rgba(6, 12, 34, 0.94) 100%
-  );
-}
-
-.breach-viewport.is-portrait .title-hero-column {
-  position: static;
-  width: 100%;
-  height: 100%;
-  top: auto;
-  bottom: auto;
-  padding: 0.95rem 1rem 1rem;
-  justify-content: space-between;
-  gap: 0.5rem;
-  pointer-events: none;
-}
-
-.breach-viewport.is-portrait .title-brand-block {
-  pointer-events: auto;
-  width: 100%;
-  max-width: 660px;
-  margin: 0 auto;
-}
-
-.breach-viewport.is-portrait .teum-logo-art {
-  width: min(100%, 300px);
-}
-
-.breach-viewport.is-portrait .teum-tagline-row {
-  display: none;
-}
-
-.breach-viewport.is-portrait .title-command-dock {
-  pointer-events: auto;
-  width: 100%;
-  max-width: 660px;
-  margin: auto auto 0;
-  gap: 0.6rem;
-  padding: 0.82rem 0.9rem 0.78rem;
-  clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 0 100%);
-  background: linear-gradient(180deg, rgba(10, 20, 50, 0.92) 0%, rgba(6, 12, 32, 0.96) 100%);
-  backdrop-filter: blur(20px);
-  border-top: 2px solid #00e5ff;
-  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.62);
-}
-
-.breach-viewport.is-portrait .modern-mode-bar {
-  width: auto;
-  flex: 1;
-}
-
-.breach-viewport.is-portrait .modern-play-cta {
-  padding: 0.85rem 1.15rem 0.85rem 1.4rem;
-}
-
-.breach-viewport.is-portrait .play-cta-copy strong {
-  font-size: 1.24rem;
+/* 모바일/터치 기기에서는 PC 키보드 단축키 캡 숨김 */
+@media (hover: none), (pointer: coarse), (max-width: 720px) {
+  kbd {
+    display: none !important;
+  }
 }
 
 .breach-viewport.is-portrait .arena-top-bar {
   left: max(8px, var(--frame-left, 8px));
   width: min(calc(100dvw - 16px), var(--frame-width, calc(100dvw - 16px)));
-  top: max(8px, calc(var(--frame-top, 76px) - 66px));
+  top: max(calc(env(safe-area-inset-top) + 6px), calc(var(--frame-top, 70px) - 52px));
 }
 
 /* 저높이 가로 (예: 667x320) */
@@ -3412,7 +3398,8 @@ kbd {
   left: 8px;
   width: calc(100dvw - 16px);
   transform: none;
-  padding: 0.22rem 0.55rem;
+  padding: 0.18rem 0.52rem;
+  min-height: 36px;
 }
 
 .breach-viewport.is-short-landscape .hud-main-clock {
@@ -3424,73 +3411,77 @@ kbd {
   display: none;
 }
 
-.breach-viewport.is-short-landscape .title-hero-column {
-  left: auto;
-  right: 8px;
-  top: 8px;
-  bottom: 8px;
-  width: 220px;
-  gap: 0.45rem;
-  background: rgba(8, 13, 24, 0.92);
-  padding: 0.55rem;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  justify-content: flex-start;
-  overflow-y: auto;
-}
-
-.breach-viewport.is-short-landscape .title-command-dock {
-  gap: 0.45rem;
-}
-
-.breach-viewport.is-short-landscape .modern-ship-panel {
-  padding: 0;
-  border: none;
-  background: transparent;
-  box-shadow: none;
-}
-
-.breach-viewport.is-short-landscape .modern-ship-strip {
-  padding-top: 0;
-  border-top: none;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.breach-viewport.is-short-landscape .modern-play-cta {
-  padding: 0.58rem 0.72rem;
-}
-
-.breach-viewport.is-short-landscape .play-cta-copy strong {
-  font-size: 0.95rem;
-}
-
-.breach-viewport.is-short-landscape .play-cta-copy small,
-.breach-viewport.is-short-landscape .play-cta-cue kbd {
+.breach-viewport.is-short-landscape .lobby-title-header,
+.breach-viewport.is-short-landscape .hero-ship-summary {
   display: none;
 }
 
-/* 분할 격납고 세로 전환 */
+.breach-viewport.is-short-landscape .hero-portal-focal {
+  width: 92px;
+  height: 92px;
+}
+
+.breach-viewport.is-short-landscape .lobby-play-cta {
+  min-height: 44px;
+  padding: 0.4rem 0.85rem;
+}
+
+.breach-viewport.is-short-landscape .lobby-play-copy strong {
+  font-size: 1rem;
+}
+
+.breach-viewport.is-short-landscape .lobby-play-copy small {
+  display: none;
+}
+
+.breach-viewport.is-short-landscape .lobby-tab-btn {
+  min-height: 40px;
+  flex-direction: row;
+  gap: 0.35rem;
+}
+
+/* 분할 격납고 세로 모바일 시트 전환 */
 @media (max-aspect-ratio: 9/10) {
   .modal-backdrop.is-hangar-backdrop {
     justify-content: center;
     align-items: flex-end;
-    padding: 0.5rem;
+    padding: 0;
     background: linear-gradient(
       180deg,
-      rgba(5, 8, 17, 0) 0%,
-      rgba(5, 8, 17, 0.16) 40%,
-      rgba(5, 8, 17, 0.88) 100%
+      rgba(2, 4, 12, 0) 0%,
+      rgba(2, 4, 12, 0.18) 38%,
+      rgba(2, 4, 12, 0.92) 100%
     );
   }
 
   .tactical-modal.hangar-modal {
-    width: min(560px, 96dvw);
-    max-height: 55dvh;
-    padding: 0.85rem;
+    width: 100%;
+    max-width: 560px;
+    max-height: 60dvh;
+    gap: 0.65rem;
+    padding: 0.85rem 0.9rem max(0.85rem, env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    border-bottom: none;
   }
 
   .tactical-modal.hangar-modal .hangar-grid {
     grid-template-columns: 1fr;
+    gap: 0.65rem;
+  }
+
+  .tactical-modal.hangar-modal .hangar-preview-pane {
+    padding: 0.55rem 0.75rem;
+    gap: 0.4rem;
+  }
+
+  .tactical-modal.hangar-modal .hangar-ship-stage {
+    width: 104px;
+    height: 104px;
+  }
+
+  .tactical-modal.hangar-modal .hangar-ship-render {
+    width: 86px;
+    height: 86px;
   }
 }
 
@@ -3530,37 +3521,102 @@ kbd {
   }
 }
 
-/* 모바일(390x844) & 좁은 화면 */
+/* 모바일(390x844 ~ 720px) 네이티브 터치 · 바텀시트 · 도감 2탭 완벽 최적화 */
 @media (max-width: 720px) {
-  .breach-viewport.is-portrait .teum-logo-art {
-    width: min(100%, 240px);
+  .modal-backdrop {
+    padding: max(8px, env(safe-area-inset-top)) 6px max(8px, env(safe-area-inset-bottom));
+    align-items: flex-end;
   }
 
-  .modern-mode-pill {
-    padding: 0.44rem 0.25rem;
-    font-size: 0.72rem;
+  .tactical-modal {
+    width: 100%;
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px);
+    padding: 0.95rem 0.9rem max(0.95rem, env(safe-area-inset-bottom));
+    border-radius: 16px 16px 0 0;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .title-best-block span {
-    font-size: 0.6rem;
+  .tactical-modal .metal-btn,
+  .tactical-modal .cta-primary,
+  .result-panel button {
+    min-height: 44px;
   }
 
-  .title-best-block strong {
-    font-size: 0.92rem;
+  .codex-modal .modal-top,
+  .leaderboard-modal .modal-top {
+    flex-wrap: wrap;
+    gap: 0.55rem;
   }
 
-  .play-cta-cue kbd {
+  .codex-modal .modal-top-actions,
+  .leaderboard-modal .modal-top-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+
+  /* 함정 도감 모바일 전용 2탭 스위처 (목록 <-> 상세·단독 훈련) */
+  .codex-modal.is-pane-detail .codex-toolbar {
     display: none;
   }
 
-  .modern-ship-chip {
-    padding: 0.36rem 0.12rem;
-    font-size: 0.68rem;
+  .codex-mobile-switcher {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 4px;
+    border-radius: 10px;
+    background: rgba(4, 10, 24, 0.82);
+    border: 1px solid var(--hairline);
   }
 
-  .modern-ship-thumb {
-    width: 24px;
-    height: 24px;
+  .codex-mobile-tab {
+    min-height: 40px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .codex-mobile-tab.is-active {
+    background: rgba(0, 221, 253, 0.18);
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(0, 221, 253, 0.5);
+  }
+
+  .codex-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .codex-layout.mobile-pane-list .codex-inspector {
+    display: none;
+  }
+
+  .codex-layout.mobile-pane-detail .codex-grid {
+    display: none;
+  }
+
+  .codex-layout.mobile-pane-list .codex-grid {
+    max-height: 52dvh;
+  }
+
+  .codex-mobile-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 40px;
+    padding: 0.3rem 0.65rem;
+    margin-bottom: 0.5rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 8px;
+    background: rgba(6, 14, 32, 0.85);
+    color: var(--player-energy);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
   }
 
   .settings-nav {
@@ -3573,6 +3629,7 @@ kbd {
   .settings-nav-btn {
     padding: 0.5rem 0.58rem;
     gap: 0.45rem;
+    min-height: 44px;
   }
 
   .settings-nav-copy strong {
@@ -3581,7 +3638,7 @@ kbd {
   }
 
   .arena-top-bar {
-    padding: 0.34rem 0.5rem;
+    padding: 0.28rem 0.5rem;
     gap: 0.35rem;
   }
 
@@ -3595,35 +3652,16 @@ kbd {
     display: none;
   }
 
+  .hud-pause-btn {
+    min-height: 36px;
+    min-width: 58px;
+    padding: 0.3rem 0.68rem;
+  }
+
   .hud-main-clock {
-    font-size: 1.32rem;
+    font-size: 1.38rem;
   }
 
-  .quick-ship-strip {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 0.26rem;
-  }
-
-  .quick-ship-pill {
-    padding: 0.38rem 0.16rem;
-    gap: 0.16rem;
-  }
-
-  .quick-ship-thumb {
-    width: 24px;
-    height: 24px;
-  }
-
-  .quick-ship-pill strong {
-    font-size: 0.68rem;
-  }
-
-  .quick-ship-pill small,
-  .selected-ship-caption {
-    display: none;
-  }
-
-  .codex-layout,
   .achievements-grid,
   .preset-grid,
   .keymap-grid {
@@ -3647,10 +3685,6 @@ kbd {
     width: auto;
   }
 
-  .codex-grid {
-    max-height: 230px;
-  }
-
   .rank-head,
   .rank-row {
     grid-template-columns: 40px 1.2fr 0.85fr 60px 88px;
@@ -3658,16 +3692,27 @@ kbd {
     padding: 0.45rem 0.5rem;
   }
 
-  .result-panel {
-    padding: 1.15rem 1.05rem;
+  .result-overlay {
+    align-items: flex-end;
+    padding: 0.65rem 0.65rem max(0.85rem, env(safe-area-inset-bottom));
   }
 
-  .result-secondary-row > button kbd {
-    display: none;
+  .result-panel {
+    width: 100%;
+    max-width: 480px;
+    padding: 1.15rem 1.05rem;
+    border-radius: 16px;
   }
 
   .result-secondary-row > button {
-    font-size: 0.74rem;
-    padding: 0.52rem 0.4rem;
+    font-size: 0.78rem;
+    padding: 0.56rem 0.45rem;
+  }
+
+  .photo-banner {
+    left: 10px;
+    right: 10px;
+    bottom: max(76px, calc(env(safe-area-inset-bottom) + 70px));
+    max-width: none;
   }
 }

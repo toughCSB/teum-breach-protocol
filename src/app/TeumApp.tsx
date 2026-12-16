@@ -108,6 +108,13 @@ export const TeumApp: React.FC = () => {
   const [blackboxStartTick, setBlackboxStartTick] = useState(0);
   const [blackboxShowBeacons, setBlackboxShowBeacons] = useState(true);
   const [blackboxShowVectors, setBlackboxShowVectors] = useState(true);
+  const [heroSwipeDir, setHeroSwipeDir] = useState<'left' | 'right' | 'none'>('none');
+  const heroSwipeRef = useRef<{ x: number; y: number; active: boolean; suppressClickUntil: number }>({
+    x: 0,
+    y: 0,
+    active: false,
+    suppressClickUntil: 0,
+  });
 
   const viewRef = useRef<ScreenView>('title');
   const modalRef = useRef<ModalKind>(null);
@@ -180,6 +187,11 @@ export const TeumApp: React.FC = () => {
     rendererRef.current?.setHangarSplitOpen(view === 'title' && modal === 'hangar');
     rendererRef.current?.setTitleSplitOpen(view === 'title' && modal !== 'hangar');
   }, [view, modal]);
+
+  useEffect(() => {
+    const spec = getChassisSpec(profile.selectedChassis);
+    rendererRef.current?.setTitleChassisColor(spec.accentHex);
+  }, [profile.selectedChassis]);
 
   const shouldShowBeacons = useCallback((frame: FrameView, modeOverride?: GameMode): boolean => {
     const pol = settingsRef.current.beaconPolicy;
@@ -314,6 +326,7 @@ export const TeumApp: React.FC = () => {
       }
 
       const session = createSimSession(config);
+      const fromTitle = viewRef.current === 'title';
       sessionRef.current = session;
       activeRunIdRef.current += 1;
       ghostTrailRef.current = undefined;
@@ -338,6 +351,9 @@ export const TeumApp: React.FC = () => {
       inputRef.current?.reset();
       inputRef.current?.setGameplayEnabled(!gpuLostRef.current);
       rendererRef.current?.resetEffects();
+      if (fromTitle) {
+        rendererRef.current?.triggerLaunchTransition();
+      }
       soundRef.current?.unlock();
       soundRef.current?.stopRun(false);
 
@@ -595,6 +611,7 @@ export const TeumApp: React.FC = () => {
       .then(() => {
         if (disposed) return;
         setInitError(null);
+        renderer.setTitleChassisColor(getChassisSpec(profileRef.current.selectedChassis).accentHex);
         renderer.setHangarSplitOpen(viewRef.current === 'title' && modalRef.current === 'hangar');
         renderer.setTitleSplitOpen(viewRef.current === 'title' && modalRef.current !== 'hangar');
         setArenaRect(renderer.getArenaScreenRect());
@@ -617,9 +634,8 @@ export const TeumApp: React.FC = () => {
             const curProfile = profileRef.current;
 
             if (currentView === 'title') {
-              if (modalRef.current !== null && modalRef.current !== 'hangar') {
-                accumulator = 0;
-              } else {
+              if (modalRef.current === 'hangar') {
+                // 기체 격납고 분할 화면: 선택한 기체의 고유 자동 능력을 실시간 100Hz 시연!
                 if (
                   attractNeedsResetRef.current ||
                   !attractSessionRef.current ||
@@ -667,6 +683,21 @@ export const TeumApp: React.FC = () => {
                   settings: curSettings,
                   skinId: curProfile.selectedSkins[frame.player.chassis] ?? 'default',
                   showBeacons: curSettings.beaconPolicy !== 'off',
+                  isTitleShowcase: true,
+                });
+              } else if (modalRef.current !== null) {
+                accumulator = 0;
+              } else {
+                // V12 모바일-퍼스트 타이틀 로비: 무거운 AI 시뮬레이션을 멈추고 초경량 60fps 포털 백드롭만 렌더!
+                accumulator = 0;
+                const staticFrame = (attractSessionRef.current ?? makeAttract('showcase')).getFrame();
+                renderer.stepVisualTimers(dt, 1);
+                renderer.render({
+                  frame: staticFrame,
+                  interpAlpha: 1,
+                  settings: curSettings,
+                  skinId: curProfile.selectedSkins[curProfile.selectedChassis] ?? 'default',
+                  showBeacons: false,
                   isTitleShowcase: true,
                 });
               }
@@ -1046,9 +1077,37 @@ export const TeumApp: React.FC = () => {
     return `프리즘 ${p.prismCharges}/${p.prismMaxCharges || 3}`;
   }, [displayChassisSpec.passiveNameKo, hudFrame, isPureSession]);
 
+  const selectChassis = useCallback(
+    (nextId: ChassisId, swipeDir: 'left' | 'right' | 'none' = 'none') => {
+      soundRef.current?.unlock();
+      soundRef.current?.playUiConfirm();
+      setHeroSwipeDir(swipeDir);
+      const next = { ...profileRef.current, selectedChassis: nextId };
+      profileRef.current = next;
+      attractNeedsResetRef.current = true;
+      setProfile(next);
+      saveProfile(next);
+    },
+    [],
+  );
+
+  const cycleChassis = useCallback(
+    (delta: 1 | -1) => {
+      const idx = CHASSIS_LIST.findIndex((c) => c.id === profileRef.current.selectedChassis);
+      const safeIdx = idx >= 0 ? idx : 0;
+      const nextIdx = (safeIdx + delta + CHASSIS_LIST.length) % CHASSIS_LIST.length;
+      selectChassis(CHASSIS_LIST[nextIdx].id, delta > 0 ? 'left' : 'right');
+    },
+    [selectChassis],
+  );
+
+  // 경기장 실제 스크린 좌표를 CSS 변수로 바인딩 -> 세로형/모바일에서도 HUD가 경기장에 밀착!
+  const isPortraitLayout = arenaRect ? arenaRect.viewW < arenaRect.viewH * 0.82 : false;
+  const isShortLandscape = arenaRect ? arenaRect.viewH < 500 : false;
+
   const readyPromptText =
-    activeDevice === 'touch'
-      ? '화면을 한 손가락으로 드래그해 이동하세요'
+    activeDevice === 'touch' || isPortraitLayout
+      ? '아래 영역을 한 손가락으로 드래그해 이동하세요'
       : activeDevice === 'gamepad'
         ? '왼쪽 스틱으로 이동하세요'
         : '방향키 · WASD · 마우스 드래그로 움직여 시작하세요';
@@ -1061,9 +1120,6 @@ export const TeumApp: React.FC = () => {
   const isGameplayHudVisible =
     view === 'ready' || view === 'playing' || view === 'paused' || view === 'dying';
 
-  // 경기장 실제 스크린 좌표를 CSS 변수로 바인딩 -> 1050x2076 세로형에서도 HUD가 경기장에 밀착!
-  const isPortraitLayout = arenaRect ? arenaRect.viewW < arenaRect.viewH * 0.82 : false;
-  const isShortLandscape = arenaRect ? arenaRect.viewH < 500 : false;
   const viewportStyle = useMemo(() => {
     if (!arenaRect) return undefined;
     return {
@@ -1166,11 +1222,11 @@ export const TeumApp: React.FC = () => {
               </div>
             </div>
 
-            {/* 중앙 생존 시간 (Super Hexagon 영감 — 가장 선명한 고정폭 숫자 + 작은 최고 기록) */}
+            {/* 중앙 생존 시간 (V11 초슬림 부유형 아케이드 타이머 + 마일스톤 숫자 팝) */}
             <div
               className={`hud-clock-cluster ${isApproachingPb ? 'is-approaching-pb' : ''} ${
                 isBeatingPb ? 'is-beating-pb' : ''
-              }`}
+              } ${milestoneBanner ? 'is-milestone-pop' : ''}`}
             >
               <time className="hud-main-clock display-num">
                 {formatTimeMs(hudFrame.worldElapsedMs)}
@@ -1237,9 +1293,10 @@ export const TeumApp: React.FC = () => {
             )}
           </div>
 
-          {/* 경기장 하단 밀착 안내: ready 상태에서만 표시, 플레이 시작 시 자동 숨김 */}
+          {/* 경기장 하단 밀착 안내: ready 상태에서만 표시, 모바일에서는 엄지 컨트롤 패드 가이드 제공 */}
           {view === 'ready' && (
-            <div className="ready-prompt-dock">
+            <div className={`ready-prompt-dock ${isPortraitLayout ? 'is-thumb-pad' : ''}`}>
+              {isPortraitLayout && <span className="thumb-pad-icon" aria-hidden="true">⇅</span>}
               <p>{readyPromptText}</p>
             </div>
           )}
@@ -1281,79 +1338,48 @@ export const TeumApp: React.FC = () => {
         </div>
       )}
 
-      {/* 2026 비비드 네온-키네틱 AAA 타이틀 화면 — 상단 글로벌 게임 헤더 / 좌측 3단계 직관적 커맨드 / 우측 실시간 3D 격리실 */}
+      {/* V12 모바일-퍼스트 AAA 시네마틱 메인 로비
+          - 네모 격자 데모 완전 철거! 풀스크린 9:16 티타늄 에너지 포털 + 중앙 210px 히어로 기체 스와이프 쇼케이스
+          - 상단: BEST + 사운드/설정 + 대형 포스터 타이틀 로고
+          - 하단 엄지 존: 모드 스위처 + 대형 입체 출격 PLAY 버튼 + 네이티브 모바일 4탭 하단 네비게이션 바 */}
       {view === 'title' && modal !== 'hangar' && (
         <section
-          className="title-overlay"
+          className="mobile-lobby-overlay"
           aria-label="타이틀 화면"
           style={{ '--active-chassis': selectedChassisSpec.accentHex } as React.CSSProperties}
+          onPointerDown={() => {
+            soundRef.current?.unlock();
+          }}
+          onPointerMove={(e) => {
+            if (settings.reducedMotion || e.pointerType === 'touch') return;
+            const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+            const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+            rendererRef.current?.setTitlePointer(nx, ny);
+          }}
         >
-          {/* 데스크톱: 상단 비비드 글로벌 게임 헤더 */}
-          {!isPortraitLayout && !isShortLandscape && (
-            <header className="title-topbar" data-ui-interactive="true">
-              <div className="topbar-left">
-                <span className="topbar-mark" aria-hidden="true">
-                  <i className="topbar-mark-slit" />
-                </span>
-                <span className="topbar-brand">틈</span>
-                <span className="topbar-code display-num">BREACH</span>
+          <div className="mobile-lobby-shell" data-ui-interactive="true">
+            {/* 1. 최상단 슬림 상태 바 (Safe Area 대응: BEST 트로피 + 사운드/설정 44px 터치 타겟) */}
+            <header className="lobby-status-bar">
+              <div className="lobby-best-pill" title="현재 모드 최고 생존 기록">
+                <svg viewBox="0 0 20 20" aria-hidden="true" className="lobby-trophy-ic">
+                  <path
+                    d="M6 3H14V8.5C14 10.9 12.2 12.8 10 13C7.8 12.8 6 10.9 6 8.5V3ZM4 4.5H6V8H4.5C3.7 8 3 7.3 3 6.5V5.5C3 4.9 3.4 4.5 4 4.5ZM14 4.5H16C16.6 4.5 17 4.9 17 5.5V6.5C17 7.3 16.3 8 15.5 8H14V4.5ZM9 13H11V15.5H13.5V17H6.5V15.5H9V13Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <span className="lobby-best-tag">BEST</span>
+                <strong className="display-num">
+                  {titleModeBestMs > 0 ? formatTimeMs(titleModeBestMs) : '00:00.00'}
+                </strong>
               </div>
 
-              <nav className="topbar-nav" aria-label="주요 메뉴">
-                <button type="button" className="topbar-nav-item is-active" aria-current="page">
-                  출격 로비
-                </button>
+              <div className="lobby-top-actions">
                 <button
                   type="button"
-                  className="topbar-nav-item"
-                  onClick={() => {
-                    soundRef.current?.playUiConfirm();
-                    setModal('hangar');
-                  }}
-                >
-                  기체 격납고
-                </button>
-                <button
-                  type="button"
-                  className="topbar-nav-item"
-                  onClick={() => {
-                    soundRef.current?.playUiConfirm();
-                    setCodexFocusKind(null);
-                    setModal('codex');
-                  }}
-                >
-                  <span>함정 도감</span>
-                  <span className="topbar-count display-num">{discoveredTrapCount}/62</span>
-                </button>
-                <button
-                  type="button"
-                  className="topbar-nav-item"
-                  onClick={() => {
-                    soundRef.current?.playUiConfirm();
-                    setModal('leaderboard');
-                  }}
-                >
-                  <span>순위 · 업적</span>
-                  <span className="topbar-count display-num">
-                    {profile.unlockedAchievements.length}/{ACHIEVEMENTS.length}
-                  </span>
-                </button>
-              </nav>
-
-              <div className="topbar-right">
-                <div className="topbar-best" title="현재 모드 최고 생존 기록">
-                  <span className="topbar-best-label">BEST</span>
-                  <strong className="display-num">
-                    {titleModeBestMs > 0 ? formatTimeMs(titleModeBestMs) : '00:00.00'}
-                  </strong>
-                </div>
-
-                <button
-                  type="button"
-                  className={`topbar-icon-btn ${settings.muted ? 'is-muted' : ''}`}
+                  className={`lobby-circle-btn ${settings.muted ? 'is-muted' : ''}`}
                   aria-label={settings.muted ? '소리 켜기' : '소리 끄기'}
-                  title={settings.muted ? '소리 켜기' : '소리 끄기'}
                   onClick={() => {
+                    soundRef.current?.unlock();
                     soundRef.current?.playUiConfirm();
                     updateSettings({ muted: !settings.muted });
                   }}
@@ -1364,14 +1390,14 @@ export const TeumApp: React.FC = () => {
                       <path
                         d="M14 7.5L18 12.5M18 7.5L14 12.5"
                         stroke="currentColor"
-                        strokeWidth="1.7"
+                        strokeWidth="1.8"
                         strokeLinecap="round"
                       />
                     ) : (
                       <path
                         d="M14 7.2C15.1 8 15.7 9 15.7 10C15.7 11 15.1 12 14 12.8"
                         stroke="currentColor"
-                        strokeWidth="1.6"
+                        strokeWidth="1.7"
                         strokeLinecap="round"
                         fill="none"
                       />
@@ -1381,8 +1407,10 @@ export const TeumApp: React.FC = () => {
 
                 <button
                   type="button"
-                  className="topbar-settings-btn"
+                  className="lobby-circle-btn"
+                  aria-label="환경 설정"
                   onClick={() => {
+                    soundRef.current?.unlock();
                     soundRef.current?.playUiConfirm();
                     setModal('settings');
                   }}
@@ -1396,153 +1424,118 @@ export const TeumApp: React.FC = () => {
                       strokeLinecap="round"
                     />
                   </svg>
-                  <span>환경 설정</span>
                 </button>
               </div>
             </header>
-          )}
 
-          {/* 좌측 비비드 AAA 커맨드 존 (나노바나나3 신형 로고 -> 45도 챔퍼 모드 -> 컬러 기체 로스터 -> 핫 크림슨 출격 버튼!) */}
-          <div className="title-hero-column" data-ui-interactive="true">
-            <div className="title-brand-block">
-              <TeumLogo hero={!isPortraitLayout && !isShortLandscape} compact={isShortLandscape} />
-              {isPortraitLayout && (
-                <div className="portrait-top-utils">
-                  <button
-                    type="button"
-                    className={`util-icon-btn ${settings.muted ? 'is-muted' : ''}`}
-                    aria-label={settings.muted ? '소리 켜기' : '소리 끄기'}
-                    onClick={() => {
-                      soundRef.current?.playUiConfirm();
-                      updateSettings({ muted: !settings.muted });
-                    }}
-                  >
-                    <svg viewBox="0 0 20 20" aria-hidden="true">
-                      <path d="M3 7.5H6.5L11 4V16L6.5 12.5H3V7.5Z" fill="currentColor" />
-                      {settings.muted ? (
-                        <path
-                          d="M14 7.5L18 12.5M18 7.5L14 12.5"
-                          stroke="currentColor"
-                          strokeWidth="1.7"
-                          strokeLinecap="round"
-                        />
-                      ) : (
-                        <path
-                          d="M14 7.2C15.1 8 15.7 9 15.7 10C15.7 11 15.1 12 14 12.8"
-                          stroke="currentColor"
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                          fill="none"
-                        />
-                      )}
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    className="util-icon-btn"
-                    aria-label="환경 설정"
-                    onClick={() => {
-                      soundRef.current?.playUiConfirm();
-                      setModal('settings');
-                    }}
-                  >
-                    <svg viewBox="0 0 20 20" aria-hidden="true">
-                      <circle cx="10" cy="10" r="2.6" stroke="currentColor" strokeWidth="1.6" fill="none" />
-                      <path
-                        d="M10 2.5V4.8M10 15.2V17.5M2.5 10H4.8M15.2 10H17.5M4.7 4.7L6.3 6.3M13.7 13.7L15.3 15.3M15.3 4.7L13.7 6.3M6.3 13.7L4.7 15.3"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                        strokeLinecap="round"
-                      />
-                    </svg>
-                  </button>
-                </div>
-              )}
+            {/* 2. 상단 포스터형 대형 「틈 : BREACH PROTOCOL」 타이틀 로고 */}
+            <div className="lobby-title-header">
+              <TeumLogo
+                hero
+                compact={isShortLandscape}
+                reducedMotion={settings.reducedMotion || settings.flashScale === 0}
+              />
             </div>
 
-            <div className="title-command-dock">
-              {/* 1단계: 45도 컷팅 비비드 모드 탭 (+ 세로/모바일 최고 기록) */}
-              <div className="modern-mode-row">
-                <div className="modern-mode-bar" role="tablist" aria-label="게임 모드">
-                  {(
-                    [
-                      ['tactical', '택티컬'],
-                      ['pure', '퓨어 클래식'],
-                      ['daily', '오늘의 시드'],
-                    ] as const
-                  ).map(([m, label]) => (
-                    <button
-                      key={m}
-                      type="button"
-                      role="tab"
-                      aria-selected={profile.selectedMode === m}
-                      className={`modern-mode-pill ${profile.selectedMode === m ? 'is-active' : ''}`}
-                      onClick={() => {
-                        soundRef.current?.playUiConfirm();
-                        const next = { ...profile, selectedMode: m };
-                        profileRef.current = next;
-                        attractNeedsResetRef.current = true;
-                        setProfile(next);
-                        saveProfile(next);
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+            {/* 3. 중앙 히어로 기체 3D 에너지 포털 스와이프 쇼케이스 (모바일 터치 좌우 스와이프!) */}
+            <div
+              className="lobby-hero-stage"
+              onPointerDown={(e) => {
+                heroSwipeRef.current.x = e.clientX;
+                heroSwipeRef.current.y = e.clientY;
+                heroSwipeRef.current.active = true;
+              }}
+              onPointerUp={(e) => {
+                if (!heroSwipeRef.current.active) return;
+                heroSwipeRef.current.active = false;
+                const dx = e.clientX - heroSwipeRef.current.x;
+                const dy = e.clientY - heroSwipeRef.current.y;
+                if (Math.abs(dx) >= 36 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+                  heroSwipeRef.current.suppressClickUntil = performance.now() + 260;
+                  cycleChassis(dx < 0 ? 1 : -1);
+                }
+              }}
+              onPointerCancel={() => {
+                heroSwipeRef.current.active = false;
+              }}
+            >
+              <div className="hero-carousel-row">
+                <button
+                  type="button"
+                  className="hero-arrow-btn"
+                  aria-label="이전 기체"
+                  onClick={() => cycleChassis(-1)}
+                >
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path
+                      d="M12.5 4.5L7 10L12.5 15.5"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="none"
+                    />
+                  </svg>
+                </button>
 
-                {(isPortraitLayout || isShortLandscape) && (
-                  <div className="title-best-block">
-                    <span>BEST</span>
-                    <strong className="display-num">
-                      {titleModeBestMs > 0 ? formatTimeMs(titleModeBestMs) : '00:00.00'}
-                    </strong>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  className="hero-portal-focal"
+                  aria-label={`${selectedChassisSpec.nameKo} 상세 격납고 열기`}
+                  onClick={() => {
+                    if (performance.now() < heroSwipeRef.current.suppressClickUntil) return;
+                    soundRef.current?.unlock();
+                    soundRef.current?.playUiConfirm();
+                    setModal('hangar');
+                  }}
+                >
+                  <span className="hero-orbit-ring is-outer" aria-hidden="true" />
+                  <span className="hero-orbit-ring is-inner" aria-hidden="true" />
+                  <span className="hero-core-aura" aria-hidden="true" />
+                  <img
+                    key={selectedChassisSpec.id}
+                    src={shipSpriteUrl(selectedChassisSpec.id)}
+                    alt={selectedChassisSpec.nameKo}
+                    className={`hero-ship-figure swipe-${heroSwipeDir}`}
+                  />
+                </button>
+
+                <button
+                  type="button"
+                  className="hero-arrow-btn"
+                  aria-label="다음 기체"
+                  onClick={() => cycleChassis(1)}
+                >
+                  <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path
+                      d="M7.5 4.5L13 10L7.5 15.5"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      fill="none"
+                    />
+                  </svg>
+                </button>
               </div>
 
-              {/* 2단계: 기체 고유 컬러로 빛나는 오픈 쇼케이스 + 5종 히어로 로스터 */}
-              <div className="modern-ship-panel">
-                {!isPortraitLayout && !isShortLandscape && (
-                  <div className="ship-panel-head">
-                    <div
-                      className="ship-panel-avatar"
-                      style={{ '--ship-color': selectedChassisSpec.accentHex } as React.CSSProperties}
-                    >
-                      <img src={shipSpriteUrl(selectedChassisSpec.id)} alt="" />
-                    </div>
-                    <div className="ship-panel-info">
-                      <div className="ship-panel-title-row">
-                        <strong>{selectedChassisSpec.nameKo}</strong>
-                        <span
-                          className="ship-role-chip"
-                          style={{ '--ship-color': selectedChassisSpec.accentHex } as React.CSSProperties}
-                        >
-                          {profile.selectedMode === 'pure'
-                            ? '표준 판정'
-                            : QUICK_SHIP_BADGE_KO[selectedChassisSpec.id]}
-                        </span>
-                      </div>
-                      <p className="ship-panel-desc">
-                        {profile.selectedMode === 'pure'
-                          ? '원작 동일 표준 판정(4.0px)으로 순수 회피 실력을 겨룹니다.'
-                          : `${selectedChassisSpec.activeNameKo} — ${selectedChassisSpec.activeDescKo}`}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      className="ship-detail-link"
-                      onClick={() => {
-                        soundRef.current?.playUiConfirm();
-                        setModal('hangar');
-                      }}
-                    >
-                      격납고 →
-                    </button>
-                  </div>
-                )}
+              {/* 기체 타이틀 + 핵심 능력 뱃지 + 5종 스와이프 도트 인디케이터 */}
+              <div className="hero-ship-plate">
+                <div className="hero-ship-headline">
+                  <strong>{selectedChassisSpec.nameKo}</strong>
+                  <span className="hero-ability-pill">
+                    {profile.selectedMode === 'pure'
+                      ? '표준 판정'
+                      : QUICK_SHIP_BADGE_KO[selectedChassisSpec.id]}
+                  </span>
+                </div>
+                <p className="hero-ship-summary">
+                  {profile.selectedMode === 'pure'
+                    ? '원작 동일 표준 판정(4.0px) 순수 회피 모드'
+                    : selectedChassisSpec.activeDescKo}
+                </p>
 
-                <div className="modern-ship-strip" role="radiogroup" aria-label="기체 선택">
+                <div className="hero-dots-row" role="radiogroup" aria-label="기체 선택">
                   {CHASSIS_LIST.map((ch) => {
                     const active = ch.id === profile.selectedChassis;
                     return (
@@ -1551,37 +1544,65 @@ export const TeumApp: React.FC = () => {
                         type="button"
                         role="radio"
                         aria-checked={active}
-                        className={`modern-ship-chip ${active ? 'is-active' : ''}`}
-                        style={{ '--ship-color': ch.accentHex } as React.CSSProperties}
-                        onClick={() => {
-                          soundRef.current?.playUiConfirm();
-                          const next = { ...profile, selectedChassis: ch.id };
-                          profileRef.current = next;
-                          attractNeedsResetRef.current = true;
-                          setProfile(next);
-                          saveProfile(next);
-                        }}
-                      >
-                        <img src={shipSpriteUrl(ch.id)} alt="" className="modern-ship-thumb" />
-                        <span>{ch.nameKo}</span>
-                      </button>
+                        aria-label={`${ch.nameKo} 선택`}
+                        className={`hero-dot-btn ${active ? 'is-active' : ''}`}
+                        style={{ '--dot-color': ch.accentHex } as React.CSSProperties}
+                        onClick={() => selectChassis(ch.id)}
+                      />
                     );
                   })}
                 </div>
               </div>
+            </div>
 
-              {/* 3단계: 비비드 핫 크림슨-코랄 45도 컷팅 AAA 출격 버튼 (VALORANT / Cyberpunk 스타일!) */}
+            {/* 4. 하단 엄지 존: 3모드 세그먼트 + 거대 입체 출격 PLAY 버튼 */}
+            <div className="lobby-thumb-zone">
+              <div className="lobby-mode-switch" role="tablist" aria-label="게임 모드">
+                {(
+                  [
+                    ['tactical', '택티컬'],
+                    ['pure', '퓨어 클래식'],
+                    ['daily', '오늘의 시드'],
+                  ] as const
+                ).map(([m, label]) => (
+                  <button
+                    key={m}
+                    type="button"
+                    role="tab"
+                    aria-selected={profile.selectedMode === m}
+                    className={`lobby-mode-seg ${profile.selectedMode === m ? 'is-active' : ''}`}
+                    onClick={() => {
+                      soundRef.current?.unlock();
+                      soundRef.current?.playUiConfirm();
+                      const next = { ...profile, selectedMode: m };
+                      profileRef.current = next;
+                      attractNeedsResetRef.current = true;
+                      setProfile(next);
+                      saveProfile(next);
+                    }}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+
               <button
                 type="button"
-                className="modern-play-cta"
+                className="lobby-play-cta"
                 onClick={() => {
+                  soundRef.current?.unlock();
                   soundRef.current?.playUiConfirm();
                   drillTargetRef.current = null;
                   prepareRun({ mode: profile.selectedMode, chassis: profile.selectedChassis });
                 }}
               >
-                <span className="play-cta-slash" aria-hidden="true" />
-                <span className="play-cta-copy">
+                <span className="lobby-play-glow" aria-hidden="true" />
+                <span className="lobby-play-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M6.5 4.2L20 12L6.5 19.8V4.2Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span className="lobby-play-copy">
                   <strong>출격 개시</strong>
                   <small>
                     {selectedChassisSpec.nameKo} ·{' '}
@@ -1592,69 +1613,85 @@ export const TeumApp: React.FC = () => {
                         : '택티컬'}
                   </small>
                 </span>
-                <span className="play-cta-cue">
-                  <kbd>ENTER</kbd>
-                  <svg viewBox="0 0 22 18" aria-hidden="true">
-                    <path
-                      d="M3 2.5L10 9L3 15.5M12 2.5L19 9L12 15.5"
-                      stroke="currentColor"
-                      strokeWidth="2.4"
-                      strokeLinecap="square"
-                      fill="none"
-                    />
-                  </svg>
-                </span>
+                <kbd className="lobby-play-kbd">ENTER</kbd>
+              </button>
+            </div>
+
+            {/* 5. 네이티브 모바일 게임 하단 4탭 네비게이션 바 (Safe Area Bottom 대응) */}
+            <nav className="lobby-bottom-bar" aria-label="주요 메뉴">
+              <button type="button" className="lobby-tab-btn is-active" aria-current="page">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 3L4 10V20H9.5V14.5H14.5V20H20V10L12 3Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <span>로비</span>
               </button>
 
-              {/* 세로형/모바일 전용 하단 3대 메뉴 네비게이션 */}
-              {(isPortraitLayout || isShortLandscape) && (
-                <nav className="portrait-bottom-nav" aria-label="보조 메뉴">
-                  <button
-                    type="button"
-                    className="portrait-nav-btn"
-                    onClick={() => {
-                      soundRef.current?.playUiConfirm();
-                      setModal('hangar');
-                    }}
-                  >
-                    기체 격납고
-                  </button>
-                  <button
-                    type="button"
-                    className="portrait-nav-btn"
-                    onClick={() => {
-                      soundRef.current?.playUiConfirm();
-                      setCodexFocusKind(null);
-                      setModal('codex');
-                    }}
-                  >
-                    함정 도감
-                  </button>
-                  <button
-                    type="button"
-                    className="portrait-nav-btn"
-                    onClick={() => {
-                      soundRef.current?.playUiConfirm();
-                      setModal('leaderboard');
-                    }}
-                  >
-                    순위 · 업적
-                  </button>
-                </nav>
-              )}
-            </div>
-          </div>
+              <button
+                type="button"
+                className="lobby-tab-btn"
+                onClick={() => {
+                  soundRef.current?.unlock();
+                  soundRef.current?.playUiConfirm();
+                  setModal('hangar');
+                }}
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 2.5L15.2 9.5L21.5 12L15.2 14.5L12 21.5L8.8 14.5L2.5 12L8.8 9.5L12 2.5Z"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    fill="none"
+                  />
+                  <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+                </svg>
+                <span>기체 격납고</span>
+              </button>
 
-          {/* 우측 하단 1줄 실시간 시연 배지 */}
-          {!isPortraitLayout && !isShortLandscape && (
-            <div className="title-live-caption" aria-hidden="true">
-              <span className="live-dot" />
-              <span>
-                LIVE · {selectedChassisSpec.nameKo}
-                {hudFrame?.activeTrapNameKo ? ` vs ${hudFrame.activeTrapNameKo}` : ''}
-              </span>
-            </div>
-          )}
+              <button
+                type="button"
+                className="lobby-tab-btn"
+                onClick={() => {
+                  soundRef.current?.unlock();
+                  soundRef.current?.playUiConfirm();
+                  setCodexFocusKind(null);
+                  setModal('codex');
+                }}
+              >
+                <span className="lobby-tab-badge display-num">{discoveredTrapCount}/62</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="4" y="4" width="6.5" height="6.5" rx="1.2" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                  <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                  <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" stroke="currentColor" strokeWidth="1.8" fill="none" />
+                  <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" fill="currentColor" />
+                </svg>
+                <span>함정 도감</span>
+              </button>
+
+              <button
+                type="button"
+                className="lobby-tab-btn"
+                onClick={() => {
+                  soundRef.current?.unlock();
+                  soundRef.current?.playUiConfirm();
+                  setModal('leaderboard');
+                }}
+              >
+                <span className="lobby-tab-badge display-num">
+                  {profile.unlockedAchievements.length}/{ACHIEVEMENTS.length}
+                </span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M7 4H17V9.5C17 12.2 14.9 14.3 12 14.5C9.1 14.3 7 12.2 7 9.5V4ZM5 5.5H7V9.5H5.5C4.4 9.5 3.5 8.6 3.5 7.5V7C3.5 6.2 4.2 5.5 5 5.5ZM17 5.5H19C19.8 5.5 20.5 6.2 20.5 7V7.5C20.5 8.6 19.6 9.5 18.5 9.5H17V5.5ZM10.8 14.5H13.2V17.5H16V19.5H8V17.5H10.8V14.5Z"
+                    fill="currentColor"
+                  />
+                </svg>
+                <span>순위 · 업적</span>
+              </button>
+            </nav>
+          </div>
         </section>
       )}
 

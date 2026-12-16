@@ -127,6 +127,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({
     initialKind ?? catalog[0]?.kind ?? 'wall',
   );
   const [drillSec, setDrillSec] = useState<number>(0);
+  const [mobilePane, setMobilePane] = useState<'list' | 'detail'>(initialKind ? 'detail' : 'list');
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -157,7 +158,7 @@ export const CodexModal: React.FC<CodexModalProps> = ({
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <section
-        className="tactical-modal codex-modal"
+        className={`tactical-modal codex-modal is-pane-${mobilePane}`}
         role="dialog"
         aria-modal="true"
         aria-label="함정 도감 및 단독 훈련"
@@ -240,7 +241,29 @@ export const CodexModal: React.FC<CodexModalProps> = ({
           </div>
         </div>
 
-        <div className="codex-layout">
+        {/* 모바일 전용 목록 ↔ 상세·훈련 전환 바 (데스크톱에서는 숨김) */}
+        <div className="codex-mobile-switcher" role="tablist" aria-label="도감 보기 전환">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePane === 'list'}
+            className={`codex-mobile-tab ${mobilePane === 'list' ? 'is-active' : ''}`}
+            onClick={() => setMobilePane('list')}
+          >
+            함정 목록 ({filtered.length})
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePane === 'detail'}
+            className={`codex-mobile-tab ${mobilePane === 'detail' ? 'is-active' : ''}`}
+            onClick={() => setMobilePane('detail')}
+          >
+            상세 · 단독 훈련
+          </button>
+        </div>
+
+        <div className={`codex-layout mobile-pane-${mobilePane}`}>
           {/* 좌측 62종 아카이브 타일 그리드 */}
           <div className="codex-grid" role="listbox" aria-label="함정 목록">
             {filtered.length === 0 && (
@@ -263,7 +286,10 @@ export const CodexModal: React.FC<CodexModalProps> = ({
                   className={`codex-cell mat-${entry.primaryMaterial.toLowerCase()} ${statusClass} ${
                     isSelected ? 'is-selected' : ''
                   }`}
-                  onClick={() => setSelectedKind(entry.kind)}
+                  onClick={() => {
+                    setSelectedKind(entry.kind);
+                    setMobilePane('detail');
+                  }}
                   onDoubleClick={() => onStartDrill(entry.kind, drillSec)}
                 >
                   <div className="codex-cell-top">
@@ -288,6 +314,13 @@ export const CodexModal: React.FC<CodexModalProps> = ({
           {/* 우측 3D 홀로그램 시뮬레이터 인스펙터 */}
           {selectedEntry && (
             <aside className="codex-inspector">
+              <button
+                type="button"
+                className="codex-mobile-back"
+                onClick={() => setMobilePane('list')}
+              >
+                ← 62종 목록으로 돌아가기
+              </button>
               <TrapMiniPreview
                 kind={selectedEntry.kind}
                 startSeconds={drillSec}
